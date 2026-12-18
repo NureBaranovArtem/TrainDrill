@@ -74,3 +74,6 @@ secrets.json
 Thumbs.db
 [Dd]esktop.ini
 $RECYCLE.BIN/
+
+# Local AI assistant instructions
+CLAUDE.md
