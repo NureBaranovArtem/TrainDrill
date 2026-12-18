@@ -1,0 +1,24 @@
+# Build output and IDE state
+**/bin
+**/obj
+**/.vs
+**/.vscode
+**/.idea
+**/*.user
+
+# Git and Docker files
+**/.git
+**/.gitignore
+**/.gitattributes
+**/.dockerignore
+**/Dockerfile*
+**/docker-compose*
+
+# Local secrets
+**/.env
+**/.env.*
+
+# Not needed in the image
+**/*.http
+**/*.md
+**/Properties/launchSettings.json

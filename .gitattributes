@@ -1,0 +1,43 @@
+# Store text as LF in the repository; check out with the platform's line endings
+* text=auto
+
+# .NET sources and project files
+*.cs      text diff=csharp
+*.cshtml  text diff=html
+*.razor   text diff=html
+*.csproj  text
+*.props   text
+*.targets text
+*.json    text
+*.xml     text
+*.md      text diff=markdown
+
+# Visual Studio and Windows scripts expect CRLF
+*.sln text eol=crlf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+
+# Files used inside Linux containers must be LF
+*.sh          text eol=lf
+*.yml         text eol=lf
+*.yaml        text eol=lf
+Dockerfile*   text eol=lf
+.dockerignore text eol=lf
+.env*         text eol=lf
+
+# Binary files
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.gif   binary
+*.ico   binary
+*.webp  binary
+*.pdf   binary
+*.docx  binary
+*.zip   binary
+*.woff  binary
+*.woff2 binary
+*.pfx   binary
+*.dll   binary
+*.exe   binary
