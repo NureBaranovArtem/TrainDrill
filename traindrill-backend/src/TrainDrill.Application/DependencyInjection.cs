@@ -1,0 +1,22 @@
+using Microsoft.Extensions.DependencyInjection;
+using TrainDrill.Application.Auth;
+using TrainDrill.Application.Devices;
+using TrainDrill.Application.Drills;
+using TrainDrill.Application.Groups;
+using TrainDrill.Application.Notifiers;
+using TrainDrill.Application.Users;
+
+namespace TrainDrill.Application;
+
+public static class DependencyInjection
+{
+    public static IServiceCollection AddApplication(this IServiceCollection services) => services
+        .AddScoped<LoginHandler>()
+        .AddScoped<CreateUserHandler>().AddScoped<UpdateUserHandler>().AddScoped<DeleteUserHandler>()
+        .AddScoped<SeedAdminHandler>()
+        .AddScoped<CreateGroupHandler>().AddScoped<UpdateGroupHandler>().AddScoped<DeleteGroupHandler>()
+        .AddScoped<RegisterNotifierHandler>().AddScoped<UpdateNotifierHandler>().AddScoped<DeleteNotifierHandler>()
+        .AddScoped<ReplaceDeviceKeyHandler>()
+        .AddScoped<CreateDrillHandler>().AddScoped<UpdateDrillHandler>().AddScoped<DeleteDrillHandler>()
+        .AddScoped<HeartbeatHandler>();
+}

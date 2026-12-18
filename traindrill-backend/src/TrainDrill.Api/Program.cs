@@ -1,28 +1,58 @@
-namespace traindrill_backend
+using System.Text.Json.Serialization;
+using Microsoft.OpenApi;
+using TrainDrill.Api.Auth;
+using TrainDrill.Api.Errors;
+using TrainDrill.Application;
+using TrainDrill.Infrastructure;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddApplication();
+builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddTrainDrillAuth();
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<ApiExceptionHandler>();
+builder.Services.AddControllers().AddJsonOptions(o =>
+    o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false)));
+builder.Services.AddSwaggerGen(o =>
 {
-    public class Program
+    o.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
-        public static void Main(string[] args)
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT",
+        Description = "Token from POST /api/auth/login"
+    });
+    o.AddSecurityDefinition(DeviceKeyAuthenticationHandler.SchemeName, new OpenApiSecurityScheme
+    {
+        Type = SecuritySchemeType.ApiKey,
+        In = ParameterLocation.Header,
+        Name = DeviceKeyAuthenticationHandler.HeaderName,
+        Description = "Key returned when a notifier is registered"
+    });
+
+    // Two separate requirements mean "either one".
+    foreach (var scheme in new[] { "Bearer", DeviceKeyAuthenticationHandler.SchemeName })
+        o.AddSecurityRequirement(document => new OpenApiSecurityRequirement
         {
-            var builder = WebApplication.CreateBuilder(args);
+            [new OpenApiSecuritySchemeReference(scheme, document)] = []
+        });
+});
 
-            builder.Services.AddControllers();
-            builder.Services.AddEndpointsApiExplorer();
-            builder.Services.AddSwaggerGen();
+var app = builder.Build();
 
-            var app = builder.Build();
+app.UseExceptionHandler();
+app.UseStatusCodePages();
 
-            if (app.Environment.IsDevelopment())
-            {
-                app.UseSwagger();
-                app.UseSwaggerUI();
-            }
-
-            app.UseHttpsRedirection();
-            app.UseAuthorization();
-            app.MapControllers();
-
-            app.Run();
-        }
-    }
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
 }
+
+app.UseAuthentication();
+app.UseAuthorization();
+app.MapControllers();
+
+await app.Services.InitializeDatabaseAsync(app.Configuration);
+await app.RunAsync();
