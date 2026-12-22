@@ -19,7 +19,7 @@ public sealed class LoginTests
     [Fact]
     public async Task Handle_CorrectPassword_ReturnsToken()
     {
-        var response = await _handler.HandleAsync(new LoginRequest("USER@example.com", "secret"), default);
+        var response = await _handler.HandleAsync(new LoginRequest("USER@example.com", "secret"), TestContext.Current.CancellationToken);
 
         Assert.Equal("token", response.AccessToken);
     }
@@ -29,7 +29,7 @@ public sealed class LoginTests
     [InlineData("nobody@example.com", "secret")]
     public async Task Handle_WrongCredentials_Throws(string email, string password) =>
         await Assert.ThrowsAsync<InvalidCredentialsException>(
-            () => _handler.HandleAsync(new LoginRequest(email, password), default));
+            () => _handler.HandleAsync(new LoginRequest(email, password), TestContext.Current.CancellationToken));
 
     [Fact]
     public async Task Handle_DisabledUser_Throws()
@@ -37,6 +37,6 @@ public sealed class LoginTests
         _user.Update(_user.Email, _user.FullName, _user.Role, isActive: false, changedBy: Guid.NewGuid());
 
         await Assert.ThrowsAsync<InvalidCredentialsException>(
-            () => _handler.HandleAsync(new LoginRequest("user@example.com", "secret"), default));
+            () => _handler.HandleAsync(new LoginRequest("user@example.com", "secret"), TestContext.Current.CancellationToken));
     }
 }

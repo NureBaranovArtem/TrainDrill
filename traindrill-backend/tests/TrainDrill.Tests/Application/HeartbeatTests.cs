@@ -22,7 +22,7 @@ public sealed class HeartbeatTests
         var notifier = Notifier.Register("N1", "Room 1", Guid.NewGuid(), "Person", "+380000000000", "hash");
         _notifiers.Add(notifier);
 
-        await _handler.HandleAsync(notifier.Id, new HeartbeatRequest(21.5, -60, 10, "1.0"), default);
+        await _handler.HandleAsync(notifier.Id, new HeartbeatRequest(21.5, -60, 10, "1.0"), TestContext.Current.CancellationToken);
 
         Assert.Equal(_clock.GetUtcNow(), notifier.LastSeenAt);
         Assert.Equal(21.5, notifier.LastTemperature);
@@ -32,5 +32,5 @@ public sealed class HeartbeatTests
 
     [Fact]
     public async Task Handle_UnknownNotifier_Throws() => await Assert.ThrowsAsync<NotFoundException>(
-        () => _handler.HandleAsync(Guid.NewGuid(), new HeartbeatRequest(21.5, null, null, null), default));
+        () => _handler.HandleAsync(Guid.NewGuid(), new HeartbeatRequest(21.5, null, null, null), TestContext.Current.CancellationToken));
 }

@@ -21,12 +21,12 @@ public sealed class TrainDrillDbContext(DbContextOptions<TrainDrillDbContext> op
     protected override void OnModelCreating(ModelBuilder modelBuilder) =>
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(TrainDrillDbContext).Assembly);
 
-    protected override void ConfigureConventions(ModelConfigurationBuilder builder)
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
-        builder.Properties<UserRole>().HaveConversion<string>().HaveMaxLength(20);
-        builder.Properties<DrillType>().HaveConversion<string>().HaveMaxLength(20);
-        builder.Properties<DrillStatus>().HaveConversion<string>().HaveMaxLength(20);
-        builder.Properties<AlertCommandStatus>().HaveConversion<string>().HaveMaxLength(20);
-        builder.Properties<DeviceEventType>().HaveConversion<string>().HaveMaxLength(20);
+        configurationBuilder.Properties<UserRole>().HaveConversion<string>().HaveMaxLength(20);
+        configurationBuilder.Properties<DrillType>().HaveConversion<string>().HaveMaxLength(20);
+        configurationBuilder.Properties<DrillStatus>().HaveConversion<string>().HaveMaxLength(20);
+        configurationBuilder.Properties<AlertCommandStatus>().HaveConversion<string>().HaveMaxLength(20);
+        configurationBuilder.Properties<DeviceEventType>().HaveConversion<string>().HaveMaxLength(20);
     }
 }
