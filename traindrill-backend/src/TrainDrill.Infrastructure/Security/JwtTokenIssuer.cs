@@ -17,7 +17,10 @@ public sealed class JwtOptions
     [Required, MinLength(32)]
     public string Key { get; set; } = "";
 
-    public SymmetricSecurityKey GetSigningKey() => new(Encoding.UTF8.GetBytes(Key));
+    public SymmetricSecurityKey GetSigningKey()
+    {
+        return new SymmetricSecurityKey(Encoding.UTF8.GetBytes(Key));
+    }
 }
 
 internal sealed class JwtTokenIssuer(IOptions<JwtOptions> options, TimeProvider clock) : ITokenIssuer

@@ -6,33 +6,74 @@ using TrainDrill.Domain.Users;
 
 namespace TrainDrill.Api.Controllers;
 
-[ApiController, Route("api/users"), Authorize(Roles = nameof(UserRole.Admin))]
+/// <summary>User accounts. Admins only.</summary>
+[ApiController]
+[Route("api/users")]
+[Authorize(Roles = nameof(UserRole.Admin))]
+[ProducesResponseType(StatusCodes.Status401Unauthorized)]
+[ProducesResponseType(StatusCodes.Status403Forbidden)]
 public sealed class UsersController(IUserQueries queries) : ControllerBase
 {
+    /// <summary>Lists all user accounts.</summary>
     [HttpGet]
-    public Task<IReadOnlyList<UserDto>> List(CancellationToken ct) => queries.ListAsync(ct);
+    [ProducesResponseType<IReadOnlyList<UserDto>>(StatusCodes.Status200OK)]
+    public async Task<IReadOnlyList<UserDto>> List(CancellationToken ct)
+    {
+        return await queries.ListAsync(ct);
+    }
 
+    /// <summary>Returns one user account.</summary>
     [HttpGet("{id:guid}")]
-    public async Task<UserDto> Get(Guid id, CancellationToken ct) =>
-        await queries.GetAsync(id, ct) ?? throw new NotFoundException(nameof(Domain.Users.User), id);
+    [ProducesResponseType<UserDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<UserDto> Get(Guid id, CancellationToken ct)
+    {
+        var user = await queries.GetAsync(id, ct);
+        if (user is null)
+        {
+            throw new NotFoundException(nameof(Domain.Users.User), id);
+        }
 
-    [HttpPost, ProducesResponseType<UserDto>(StatusCodes.Status201Created)]
+        return user;
+    }
+
+    /// <summary>Creates a user account.</summary>
+    [HttpPost]
+    [ProducesResponseType<UserDto>(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Create(
-        CreateUserRequest request, [FromServices] CreateUserHandler handler, CancellationToken ct)
+        CreateUserRequest request,
+        [FromServices] CreateUserHandler handler,
+        CancellationToken ct)
     {
         var id = await handler.HandleAsync(request, ct);
         return CreatedAtAction(nameof(Get), new { id }, await Get(id, ct));
     }
 
-    [HttpPut("{id:guid}"), ProducesResponseType(StatusCodes.Status204NoContent)]
+    /// <summary>Changes a user account. Admins can't disable themselves or change their own role.</summary>
+    [HttpPut("{id:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Update(
-        Guid id, UpdateUserRequest request, [FromServices] UpdateUserHandler handler, CancellationToken ct)
+        Guid id,
+        UpdateUserRequest request,
+        [FromServices] UpdateUserHandler handler,
+        CancellationToken ct)
     {
         await handler.HandleAsync(id, request, ct);
         return NoContent();
     }
 
-    [HttpDelete("{id:guid}"), ProducesResponseType(StatusCodes.Status204NoContent)]
+    /// <summary>
+    /// Deletes a user account. Fails with 409 if other records refer to it; disable the account instead.
+    /// </summary>
+    [HttpDelete("{id:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Delete(Guid id, [FromServices] DeleteUserHandler handler, CancellationToken ct)
     {
         await handler.HandleAsync(id, ct);

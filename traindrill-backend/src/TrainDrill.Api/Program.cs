@@ -3,6 +3,7 @@ using Microsoft.OpenApi;
 using TrainDrill.Api.Auth;
 using TrainDrill.Api.Errors;
 using TrainDrill.Application;
+using TrainDrill.Application.Auth;
 using TrainDrill.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -13,9 +14,16 @@ builder.Services.AddTrainDrillAuth();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 builder.Services.AddControllers().AddJsonOptions(o =>
-    o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false)));
+{
+    o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false));
+});
 builder.Services.AddSwaggerGen(o =>
 {
+    foreach (var assembly in new[] { typeof(Program).Assembly, typeof(LoginRequest).Assembly })
+    {
+        o.IncludeXmlComments(assembly, includeControllerXmlComments: true);
+    }
+
     o.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
         Type = SecuritySchemeType.Http,
@@ -33,10 +41,12 @@ builder.Services.AddSwaggerGen(o =>
 
     // Two separate requirements mean "either one".
     foreach (var scheme in new[] { "Bearer", DeviceKeyAuthenticationHandler.SchemeName })
+    {
         o.AddSecurityRequirement(document => new OpenApiSecurityRequirement
         {
             [new OpenApiSecuritySchemeReference(scheme, document)] = []
         });
+    }
 });
 
 var app = builder.Build();

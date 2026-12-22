@@ -4,13 +4,20 @@ using TrainDrill.Domain.Notifiers;
 namespace TrainDrill.Application.Notifiers;
 
 public sealed class RegisterNotifierHandler(
-    INotifierRepository notifiers, IDeviceKeyService deviceKeys, IAuditLog audit, IUnitOfWork unitOfWork)
+    INotifierRepository notifiers,
+    IDeviceKeyService deviceKeys,
+    IAuditLog audit,
+    IUnitOfWork unitOfWork)
 {
     public async Task<DeviceKeyResponse> HandleAsync(RegisterNotifierRequest request, CancellationToken ct)
     {
         var deviceKey = deviceKeys.Generate();
         var notifier = Notifier.Register(
-            request.Name, request.Location, request.GroupId!.Value, request.ResponsibleName, request.ResponsiblePhone,
+            request.Name,
+            request.Location,
+            request.GroupId!.Value,
+            request.ResponsibleName,
+            request.ResponsiblePhone,
             deviceKeys.Hash(deviceKey));
         notifiers.Add(notifier);
         audit.Record("Notifier.Register", nameof(Notifier), notifier.Id);
@@ -25,7 +32,11 @@ public sealed class UpdateNotifierHandler(INotifierRepository notifiers, IAuditL
     {
         var notifier = await notifiers.GetAsync(id, ct) ?? throw new NotFoundException(nameof(Notifier), id);
         notifier.Update(
-            request.Name, request.Location, request.GroupId!.Value, request.ResponsibleName, request.ResponsiblePhone,
+            request.Name,
+            request.Location,
+            request.GroupId!.Value,
+            request.ResponsibleName,
+            request.ResponsiblePhone,
             request.IsEnabled!.Value);
         audit.Record("Notifier.Update", nameof(Notifier), id);
         await unitOfWork.SaveChangesAsync(ct);
@@ -44,7 +55,10 @@ public sealed class DeleteNotifierHandler(INotifierRepository notifiers, IAuditL
 }
 
 public sealed class ReplaceDeviceKeyHandler(
-    INotifierRepository notifiers, IDeviceKeyService deviceKeys, IAuditLog audit, IUnitOfWork unitOfWork)
+    INotifierRepository notifiers,
+    IDeviceKeyService deviceKeys,
+    IAuditLog audit,
+    IUnitOfWork unitOfWork)
 {
     public async Task<DeviceKeyResponse> HandleAsync(Guid id, CancellationToken ct)
     {

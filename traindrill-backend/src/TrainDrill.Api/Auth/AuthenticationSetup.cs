@@ -18,7 +18,8 @@ internal static class AuthenticationSetup
         services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             .AddJwtBearer()
             .AddScheme<AuthenticationSchemeOptions, DeviceKeyAuthenticationHandler>(
-                DeviceKeyAuthenticationHandler.SchemeName, null);
+                DeviceKeyAuthenticationHandler.SchemeName,
+                null);
 
         services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
             .Configure<IOptions<JwtOptions>>((bearer, jwt) =>
@@ -35,7 +36,6 @@ internal static class AuthenticationSetup
                 };
             });
 
-        // Every endpoint needs a signed-in user unless it says otherwise.
         services.AddAuthorizationBuilder()
             .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
 

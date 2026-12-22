@@ -7,34 +7,79 @@ using TrainDrill.Domain.Users;
 
 namespace TrainDrill.Api.Controllers;
 
-/// <summary>Admins can read groups, because they assign notifiers to them. Only organisers change them.</summary>
-[ApiController, Route("api/groups"), Authorize]
+/// <summary>
+/// Alert groups. Admins can read them, because they assign notifiers to them. Only organisers change them.
+/// </summary>
+[ApiController]
+[Route("api/groups")]
+[Authorize]
+[ProducesResponseType(StatusCodes.Status401Unauthorized)]
 public sealed class GroupsController(IGroupQueries queries) : ControllerBase
 {
+    /// <summary>Lists all groups with their notifier counts.</summary>
     [HttpGet]
-    public Task<IReadOnlyList<GroupDto>> List(CancellationToken ct) => queries.ListAsync(ct);
+    [ProducesResponseType<IReadOnlyList<GroupDto>>(StatusCodes.Status200OK)]
+    public async Task<IReadOnlyList<GroupDto>> List(CancellationToken ct)
+    {
+        return await queries.ListAsync(ct);
+    }
 
+    /// <summary>Returns one group.</summary>
     [HttpGet("{id:guid}")]
-    public async Task<GroupDto> Get(Guid id, CancellationToken ct) =>
-        await queries.GetAsync(id, ct) ?? throw new NotFoundException(nameof(Group), id);
+    [ProducesResponseType<GroupDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<GroupDto> Get(Guid id, CancellationToken ct)
+    {
+        var group = await queries.GetAsync(id, ct);
+        if (group is null)
+        {
+            throw new NotFoundException(nameof(Group), id);
+        }
 
-    [HttpPost, Authorize(Roles = nameof(UserRole.Organizer)), ProducesResponseType<GroupDto>(StatusCodes.Status201Created)]
+        return group;
+    }
+
+    /// <summary>Creates a group. The name must be unique.</summary>
+    [HttpPost]
+    [Authorize(Roles = nameof(UserRole.Organizer))]
+    [ProducesResponseType<GroupDto>(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Create(
-        SaveGroupRequest request, [FromServices] CreateGroupHandler handler, CancellationToken ct)
+        SaveGroupRequest request,
+        [FromServices] CreateGroupHandler handler,
+        CancellationToken ct)
     {
         var id = await handler.HandleAsync(request, ct);
         return CreatedAtAction(nameof(Get), new { id }, await Get(id, ct));
     }
 
-    [HttpPut("{id:guid}"), Authorize(Roles = nameof(UserRole.Organizer)), ProducesResponseType(StatusCodes.Status204NoContent)]
+    /// <summary>Changes a group.</summary>
+    [HttpPut("{id:guid}")]
+    [Authorize(Roles = nameof(UserRole.Organizer))]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Update(
-        Guid id, SaveGroupRequest request, [FromServices] UpdateGroupHandler handler, CancellationToken ct)
+        Guid id,
+        SaveGroupRequest request,
+        [FromServices] UpdateGroupHandler handler,
+        CancellationToken ct)
     {
         await handler.HandleAsync(id, request, ct);
         return NoContent();
     }
 
-    [HttpDelete("{id:guid}"), Authorize(Roles = nameof(UserRole.Organizer)), ProducesResponseType(StatusCodes.Status204NoContent)]
+    /// <summary>Deletes a group. Fails with 409 if a notifier or drill refers to it.</summary>
+    [HttpDelete("{id:guid}")]
+    [Authorize(Roles = nameof(UserRole.Organizer))]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Delete(Guid id, [FromServices] DeleteGroupHandler handler, CancellationToken ct)
     {
         await handler.HandleAsync(id, ct);

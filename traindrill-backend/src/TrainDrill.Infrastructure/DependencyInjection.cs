@@ -24,7 +24,10 @@ public static class DependencyInjection
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddDbContext<TrainDrillDbContext>(o => o.UseNpgsql(configuration.GetConnectionString("Default")));
-        services.AddOptions<JwtOptions>().Bind(configuration.GetSection("Jwt")).ValidateDataAnnotations().ValidateOnStart();
+        services.AddOptions<JwtOptions>()
+            .Bind(configuration.GetSection("Jwt"))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
 
         return services
             .AddSingleton(TimeProvider.System)
@@ -44,18 +47,22 @@ public static class DependencyInjection
             .AddScoped<IDrillQueries, DrillQueries>();
     }
 
-    /// <summary>Applies migrations if <c>Database:MigrateOnStartup</c> is set, then creates the first admin if needed.</summary>
     public static async Task InitializeDatabaseAsync(this IServiceProvider services, IConfiguration configuration)
     {
         await using var scope = services.CreateAsyncScope();
 
         if (configuration.GetValue<bool>("Database:MigrateOnStartup"))
+        {
             await scope.ServiceProvider.GetRequiredService<TrainDrillDbContext>().Database.MigrateAsync();
+        }
 
         var seeded = await scope.ServiceProvider.GetRequiredService<SeedAdminHandler>()
             .HandleAsync(configuration["Seed:AdminEmail"], configuration["Seed:AdminPassword"], CancellationToken.None);
         if (!seeded)
+        {
             scope.ServiceProvider.GetRequiredService<ILogger<TrainDrillDbContext>>()
-                .LogWarning("There are no users. Set Seed__AdminEmail and Seed__AdminPassword to create the first admin.");
+                .LogWarning(
+                    "There are no users. Set Seed__AdminEmail and Seed__AdminPassword to create the first admin.");
+        }
     }
 }

@@ -9,8 +9,11 @@ using TrainDrill.Domain.Notifiers;
 namespace TrainDrill.Api.Auth;
 
 internal sealed class DeviceKeyAuthenticationHandler(
-    IOptionsMonitor<AuthenticationSchemeOptions> options, ILoggerFactory logger, UrlEncoder encoder,
-    IDeviceKeyService deviceKeys, INotifierRepository notifiers)
+    IOptionsMonitor<AuthenticationSchemeOptions> options,
+    ILoggerFactory logger,
+    UrlEncoder encoder,
+    IDeviceKeyService deviceKeys,
+    INotifierRepository notifiers)
     : AuthenticationHandler<AuthenticationSchemeOptions>(options, logger, encoder)
 {
     public const string SchemeName = "DeviceKey";
@@ -20,14 +23,19 @@ internal sealed class DeviceKeyAuthenticationHandler(
     {
         var key = Request.Headers[HeaderName].ToString();
         if (key.Length == 0)
+        {
             return AuthenticateResult.NoResult();
+        }
 
         var notifierId = await notifiers.FindIdByKeyHashAsync(deviceKeys.Hash(key), Context.RequestAborted);
         if (notifierId is null)
+        {
             return AuthenticateResult.Fail("Unknown device key.");
+        }
 
         var identity = new ClaimsIdentity(
-            [new Claim(JwtRegisteredClaimNames.Sub, notifierId.Value.ToString())], SchemeName);
+            [new Claim(JwtRegisteredClaimNames.Sub, notifierId.Value.ToString())],
+            SchemeName);
         return AuthenticateResult.Success(new AuthenticationTicket(new ClaimsPrincipal(identity), SchemeName));
     }
 }

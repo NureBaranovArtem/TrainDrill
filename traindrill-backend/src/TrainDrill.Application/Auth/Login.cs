@@ -21,7 +21,9 @@ public sealed class LoginHandler(IUserRepository users, IPasswordHasher hasher, 
     {
         var user = await users.GetByEmailAsync(User.NormalizeEmail(request.Email), ct);
         if (user is null || !user.IsActive || !hasher.Verify(user.PasswordHash, request.Password))
+        {
             throw new InvalidCredentialsException();
+        }
 
         var token = tokens.Issue(user);
         return new LoginResponse(token.Value, token.ExpiresAt, user.FullName, user.Role);

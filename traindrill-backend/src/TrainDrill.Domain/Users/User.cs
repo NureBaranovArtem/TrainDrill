@@ -20,22 +20,27 @@ public sealed class User
     public bool IsActive { get; private set; }
     public DateTimeOffset CreatedAt { get; private set; }
 
-    public static User Create(string email, string passwordHash, string fullName, UserRole role, DateTimeOffset now) => new()
+    public static User Create(string email, string passwordHash, string fullName, UserRole role, DateTimeOffset now)
     {
-        Id = Guid.CreateVersion7(),
-        Email = NormalizeEmail(email),
-        PasswordHash = passwordHash,
-        FullName = Guard.Required(fullName, "Full name"),
-        Role = role,
-        IsActive = true,
-        CreatedAt = now
-    };
+        return new User
+        {
+            Id = Guid.CreateVersion7(),
+            Email = NormalizeEmail(email),
+            PasswordHash = passwordHash,
+            FullName = Guard.Required(fullName, "Full name"),
+            Role = role,
+            IsActive = true,
+            CreatedAt = now
+        };
+    }
 
-    /// <summary>Admins can't disable or demote themselves, so at least one active admin always remains.</summary>
     public void Update(string email, string fullName, UserRole role, bool isActive, Guid changedBy)
     {
+        // Guarantees that at least one active admin always remains.
         if (changedBy == Id && (!isActive || role != Role))
+        {
             throw new ConflictException("You can't disable yourself or change your own role.");
+        }
 
         Email = NormalizeEmail(email);
         FullName = Guard.Required(fullName, "Full name");
@@ -43,13 +48,21 @@ public sealed class User
         IsActive = isActive;
     }
 
-    public void ChangePassword(string passwordHash) => PasswordHash = passwordHash;
+    public void ChangePassword(string passwordHash)
+    {
+        PasswordHash = passwordHash;
+    }
 
     public void EnsureCanBeDeletedBy(Guid userId)
     {
         if (userId == Id)
+        {
             throw new ConflictException("You can't delete yourself.");
+        }
     }
 
-    public static string NormalizeEmail(string email) => Guard.Required(email, "Email").ToLowerInvariant();
+    public static string NormalizeEmail(string email)
+    {
+        return Guard.Required(email, "Email").ToLowerInvariant();
+    }
 }

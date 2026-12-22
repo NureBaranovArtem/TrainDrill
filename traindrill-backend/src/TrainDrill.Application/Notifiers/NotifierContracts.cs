@@ -21,8 +21,15 @@ public sealed record UpdateNotifierRequest(
 public sealed record DeviceKeyResponse(Guid Id, string DeviceKey);
 
 public sealed record NotifierDto(
-    Guid Id, string Name, string Location, Guid GroupId, string ResponsibleName, string ResponsiblePhone,
-    bool IsEnabled, DateTimeOffset? LastSeenAt, double? LastTemperature);
+    Guid Id,
+    string Name,
+    string Location,
+    Guid GroupId,
+    string ResponsibleName,
+    string ResponsiblePhone,
+    bool IsEnabled,
+    DateTimeOffset? LastSeenAt,
+    double? LastTemperature);
 
 public interface INotifierQueries
 {

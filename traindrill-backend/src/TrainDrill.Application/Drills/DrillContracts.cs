@@ -13,8 +13,16 @@ public sealed record SaveDrillRequest(
     [MaxLength(1000)] string? Comment);
 
 public sealed record DrillDto(
-    Guid Id, DrillType Type, DrillStatus Status, string? Comment, int DeadlineSeconds, int ThresholdPercent,
-    IReadOnlyList<Guid> GroupIds, Guid CreatedById, DateTimeOffset CreatedAt, DateTimeOffset? StartedAt,
+    Guid Id,
+    DrillType Type,
+    DrillStatus Status,
+    string? Comment,
+    int DeadlineSeconds,
+    int ThresholdPercent,
+    IReadOnlyList<Guid> GroupIds,
+    Guid CreatedById,
+    DateTimeOffset CreatedAt,
+    DateTimeOffset? StartedAt,
     DateTimeOffset? EndedAt);
 
 public interface IDrillQueries

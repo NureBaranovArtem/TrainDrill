@@ -2,7 +2,7 @@ namespace TrainDrill.Application.Abstractions;
 
 public interface IUnitOfWork
 {
-    /// <summary>Saves everything in one transaction. Constraint and concurrency errors become a ConflictException.</summary>
+    /// <summary>Constraint and concurrency errors become a ConflictException.</summary>
     Task SaveChangesAsync(CancellationToken ct);
 }
 

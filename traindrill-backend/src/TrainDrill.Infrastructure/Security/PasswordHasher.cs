@@ -9,8 +9,13 @@ internal sealed class PasswordHasher : IPasswordHasher
     // The framework's hasher ignores the user argument.
     private readonly PasswordHasher<User> _hasher = new();
 
-    public string Hash(string password) => _hasher.HashPassword(null!, password);
+    public string Hash(string password)
+    {
+        return _hasher.HashPassword(null!, password);
+    }
 
-    public bool Verify(string passwordHash, string password) =>
-        _hasher.VerifyHashedPassword(null!, passwordHash, password) != PasswordVerificationResult.Failed;
+    public bool Verify(string passwordHash, string password)
+    {
+        return _hasher.VerifyHashedPassword(null!, passwordHash, password) != PasswordVerificationResult.Failed;
+    }
 }

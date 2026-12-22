@@ -7,7 +7,6 @@ public enum DeviceEventType
     Confirmed
 }
 
-/// <summary>Append-only record of something a notifier reported.</summary>
 public sealed class DeviceEvent
 {
     private DeviceEvent() { }
@@ -20,11 +19,14 @@ public sealed class DeviceEvent
     public DateTimeOffset? DeviceTime { get; private set; }
     public DateTimeOffset ServerTime { get; private set; }
 
-    public static DeviceEvent Heartbeat(Guid notifierId, double temperature, DateTimeOffset now) => new()
+    public static DeviceEvent Heartbeat(Guid notifierId, double temperature, DateTimeOffset now)
     {
-        NotifierId = notifierId,
-        Type = DeviceEventType.Heartbeat,
-        Temperature = temperature,
-        ServerTime = now
-    };
+        return new DeviceEvent
+        {
+            NotifierId = notifierId,
+            Type = DeviceEventType.Heartbeat,
+            Temperature = temperature,
+            ServerTime = now
+        };
+    }
 }

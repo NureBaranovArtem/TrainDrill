@@ -11,7 +11,8 @@ internal sealed class CurrentUser(IHttpContextAccessor accessor) : ICurrentUser
 
 internal static class ClaimsPrincipalExtensions
 {
-    /// <summary>The id of the signed-in user, or of the notifier for device requests.</summary>
-    public static Guid GetId(this ClaimsPrincipal principal) =>
-        Guid.Parse(principal.FindFirstValue(JwtRegisteredClaimNames.Sub)!);
+    public static Guid GetId(this ClaimsPrincipal principal)
+    {
+        return Guid.Parse(principal.FindFirstValue(JwtRegisteredClaimNames.Sub)!);
+    }
 }

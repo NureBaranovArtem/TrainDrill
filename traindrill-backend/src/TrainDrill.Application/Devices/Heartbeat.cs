@@ -12,7 +12,10 @@ public sealed record HeartbeatRequest(
     [MaxLength(50)] string? Firmware);
 
 public sealed class HeartbeatHandler(
-    INotifierRepository notifiers, IUnitOfWork unitOfWork, TimeProvider clock, ILogger<HeartbeatHandler> logger)
+    INotifierRepository notifiers,
+    IUnitOfWork unitOfWork,
+    TimeProvider clock,
+    ILogger<HeartbeatHandler> logger)
 {
     public async Task HandleAsync(Guid notifierId, HeartbeatRequest request, CancellationToken ct)
     {
@@ -21,7 +24,11 @@ public sealed class HeartbeatHandler(
         notifiers.AddEvent(notifier.RecordHeartbeat(request.Temperature!.Value, clock.GetUtcNow()));
         await unitOfWork.SaveChangesAsync(ct);
 
-        logger.LogDebug("Heartbeat from {NotifierId}: rssi {Rssi}, uptime {UptimeSec} s, firmware {Firmware}",
-            notifierId, request.Rssi, request.UptimeSec, request.Firmware);
+        logger.LogInformation(
+            "Heartbeat from {NotifierId}: rssi {Rssi}, uptime {UptimeSec} s, firmware {Firmware}",
+            notifierId,
+            request.Rssi,
+            request.UptimeSec,
+            request.Firmware);
     }
 }

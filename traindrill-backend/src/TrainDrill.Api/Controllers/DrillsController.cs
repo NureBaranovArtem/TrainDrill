@@ -7,33 +7,74 @@ using TrainDrill.Domain.Users;
 
 namespace TrainDrill.Api.Controllers;
 
-[ApiController, Route("api/drills"), Authorize(Roles = nameof(UserRole.Organizer))]
+/// <summary>Drills. Organisers only.</summary>
+[ApiController]
+[Route("api/drills")]
+[Authorize(Roles = nameof(UserRole.Organizer))]
+[ProducesResponseType(StatusCodes.Status401Unauthorized)]
+[ProducesResponseType(StatusCodes.Status403Forbidden)]
 public sealed class DrillsController(IDrillQueries queries) : ControllerBase
 {
+    /// <summary>Lists drills, newest first.</summary>
+    /// <param name="status">Leave out to list drills in every status.</param>
     [HttpGet]
-    public Task<IReadOnlyList<DrillDto>> List(DrillStatus? status, CancellationToken ct) => queries.ListAsync(status, ct);
+    [ProducesResponseType<IReadOnlyList<DrillDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IReadOnlyList<DrillDto>> List(DrillStatus? status, CancellationToken ct)
+    {
+        return await queries.ListAsync(status, ct);
+    }
 
+    /// <summary>Returns one drill.</summary>
     [HttpGet("{id:guid}")]
-    public async Task<DrillDto> Get(Guid id, CancellationToken ct) =>
-        await queries.GetAsync(id, ct) ?? throw new NotFoundException(nameof(Drill), id);
+    [ProducesResponseType<DrillDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<DrillDto> Get(Guid id, CancellationToken ct)
+    {
+        var drill = await queries.GetAsync(id, ct);
+        if (drill is null)
+        {
+            throw new NotFoundException(nameof(Drill), id);
+        }
 
-    [HttpPost, ProducesResponseType<DrillDto>(StatusCodes.Status201Created)]
+        return drill;
+    }
+
+    /// <summary>Creates a drill as a draft.</summary>
+    [HttpPost]
+    [ProducesResponseType<DrillDto>(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Create(
-        SaveDrillRequest request, [FromServices] CreateDrillHandler handler, CancellationToken ct)
+        SaveDrillRequest request,
+        [FromServices] CreateDrillHandler handler,
+        CancellationToken ct)
     {
         var id = await handler.HandleAsync(request, ct);
         return CreatedAtAction(nameof(Get), new { id }, await Get(id, ct));
     }
 
-    [HttpPut("{id:guid}"), ProducesResponseType(StatusCodes.Status204NoContent)]
+    /// <summary>Changes a draft. Any other status gives 409.</summary>
+    [HttpPut("{id:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Update(
-        Guid id, SaveDrillRequest request, [FromServices] UpdateDrillHandler handler, CancellationToken ct)
+        Guid id,
+        SaveDrillRequest request,
+        [FromServices] UpdateDrillHandler handler,
+        CancellationToken ct)
     {
         await handler.HandleAsync(id, request, ct);
         return NoContent();
     }
 
-    [HttpDelete("{id:guid}"), ProducesResponseType(StatusCodes.Status204NoContent)]
+    /// <summary>Deletes a draft. Any other status gives 409.</summary>
+    [HttpDelete("{id:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Delete(Guid id, [FromServices] DeleteDrillHandler handler, CancellationToken ct)
     {
         await handler.HandleAsync(id, ct);

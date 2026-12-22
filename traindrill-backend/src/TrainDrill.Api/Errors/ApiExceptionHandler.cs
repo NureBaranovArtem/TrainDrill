@@ -15,10 +15,12 @@ internal sealed class ApiExceptionHandler(IProblemDetailsService problemDetails)
             InvalidCredentialsException => StatusCodes.Status401Unauthorized,
             NotFoundException => StatusCodes.Status404NotFound,
             ConflictException => StatusCodes.Status409Conflict,
-            _ => null // unexpected: logged and returned as a 500 without details
+            _ => null
         };
         if (status is null)
+        {
             return false;
+        }
 
         context.Response.StatusCode = status.Value;
         return await problemDetails.TryWriteAsync(new ProblemDetailsContext

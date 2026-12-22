@@ -9,7 +9,6 @@ public enum AlertCommandStatus
     Cancelled
 }
 
-/// <summary>One notifier's part of one drill. Its transitions arrive with drill execution in LR3.</summary>
 public sealed class AlertCommand
 {
     private AlertCommand() { }

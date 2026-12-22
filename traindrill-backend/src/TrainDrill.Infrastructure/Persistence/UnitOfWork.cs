@@ -17,7 +17,10 @@ internal sealed class UnitOfWork(TrainDrillDbContext db) : IUnitOfWork
         {
             throw new ConflictException("The record was changed by someone else. Try again.");
         }
-        catch (DbUpdateException e) when (e.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
+        catch (DbUpdateException e) when (e.InnerException is PostgresException
+        {
+            SqlState: PostgresErrorCodes.UniqueViolation
+        })
         {
             throw new ConflictException("A record with the same unique value already exists.");
         }

@@ -19,7 +19,12 @@ public sealed class Notifier
     public double? LastTemperature { get; private set; }
 
     public static Notifier Register(
-        string name, string location, Guid groupId, string responsibleName, string responsiblePhone, string deviceKeyHash)
+        string name,
+        string location,
+        Guid groupId,
+        string responsibleName,
+        string responsiblePhone,
+        string deviceKeyHash)
     {
         var notifier = new Notifier { Id = Guid.CreateVersion7(), DeviceKeyHash = deviceKeyHash };
         notifier.Update(name, location, groupId, responsibleName, responsiblePhone, isEnabled: true);
@@ -27,7 +32,12 @@ public sealed class Notifier
     }
 
     public void Update(
-        string name, string location, Guid groupId, string responsibleName, string responsiblePhone, bool isEnabled)
+        string name,
+        string location,
+        Guid groupId,
+        string responsibleName,
+        string responsiblePhone,
+        bool isEnabled)
     {
         Name = Guard.Required(name, "Name");
         Location = Guard.Required(location, "Location");
@@ -37,7 +47,10 @@ public sealed class Notifier
         IsEnabled = isEnabled;
     }
 
-    public void ReplaceDeviceKey(string deviceKeyHash) => DeviceKeyHash = deviceKeyHash;
+    public void ReplaceDeviceKey(string deviceKeyHash)
+    {
+        DeviceKeyHash = deviceKeyHash;
+    }
 
     public DeviceEvent RecordHeartbeat(double temperature, DateTimeOffset now)
     {

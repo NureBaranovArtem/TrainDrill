@@ -39,8 +39,13 @@ public sealed class Drill
     public IReadOnlyCollection<DrillGroup> Groups => _groups;
 
     public static Drill Create(
-        DrillType type, IReadOnlyCollection<Guid> groupIds, int deadlineSeconds, int thresholdPercent, string? comment,
-        Guid createdById, DateTimeOffset now)
+        DrillType type,
+        IReadOnlyCollection<Guid> groupIds,
+        int deadlineSeconds,
+        int thresholdPercent,
+        string? comment,
+        Guid createdById,
+        DateTimeOffset now)
     {
         var drill = new Drill
         {
@@ -54,11 +59,17 @@ public sealed class Drill
     }
 
     public void Update(
-        DrillType type, IReadOnlyCollection<Guid> groupIds, int deadlineSeconds, int thresholdPercent, string? comment)
+        DrillType type,
+        IReadOnlyCollection<Guid> groupIds,
+        int deadlineSeconds,
+        int thresholdPercent,
+        string? comment)
     {
         EnsureDraft();
         if (groupIds.Count == 0)
+        {
             throw new InvalidValueException("Select at least one group.");
+        }
 
         DeadlineSeconds = Guard.InRange(deadlineSeconds, 60, 900, "Deadline");
         ThresholdPercent = Guard.InRange(thresholdPercent, 1, 100, "Threshold");
@@ -66,13 +77,16 @@ public sealed class Drill
         Comment = comment;
 
         _groups.RemoveAll(g => !groupIds.Contains(g.GroupId));
-        _groups.AddRange(groupIds.Distinct().Except(_groups.Select(g => g.GroupId)).ToList().Select(id => new DrillGroup(id)));
+        var newGroupIds = groupIds.Distinct().Except(_groups.Select(g => g.GroupId)).ToList();
+        _groups.AddRange(newGroupIds.Select(id => new DrillGroup(id)));
     }
 
     public void EnsureDraft()
     {
         if (Status != DrillStatus.Draft)
+        {
             throw new ConflictException("Only a draft drill can be changed or deleted.");
+        }
     }
 }
 

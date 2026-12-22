@@ -9,8 +9,10 @@ public sealed class SeedAdminTests
     private readonly FakeUsers _users = new();
     private readonly SeedAdminHandler _handler;
 
-    public SeedAdminTests() =>
+    public SeedAdminTests()
+    {
         _handler = new SeedAdminHandler(_users, new FakeHasher(), new FakeUnitOfWork(), new FakeTimeProvider());
+    }
 
     [Fact]
     public async Task Handle_RunTwice_CreatesOneAdmin()

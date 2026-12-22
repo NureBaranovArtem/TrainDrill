@@ -1,6 +1,5 @@
 namespace TrainDrill.Domain.Administration;
 
-/// <summary>Append-only record of a change made by an admin or organiser.</summary>
 public sealed class AuditEntry
 {
     public long Id { get; init; }

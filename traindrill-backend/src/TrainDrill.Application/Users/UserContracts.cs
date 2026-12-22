@@ -18,7 +18,12 @@ public sealed record UpdateUserRequest(
     [MinLength(8), MaxLength(128)] string? Password);
 
 public sealed record UserDto(
-    Guid Id, string Email, string FullName, UserRole Role, bool IsActive, DateTimeOffset CreatedAt);
+    Guid Id,
+    string Email,
+    string FullName,
+    UserRole Role,
+    bool IsActive,
+    DateTimeOffset CreatedAt);
 
 public interface IUserQueries
 {
