@@ -1,0 +1,9 @@
+{
+  "version": "1",
+  "name": "TrainDrill",
+  "type": "collection",
+  "ignore": [
+    "node_modules",
+    ".git"
+  ]
+}

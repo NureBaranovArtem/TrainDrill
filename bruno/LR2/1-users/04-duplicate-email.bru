@@ -1,0 +1,28 @@
+meta {
+  name: Повторна електронна адреса (409)
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/users
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+body:json {
+  {
+    "email": "{{organizerEmail}}",
+    "password": "Demo-pass-2026",
+    "fullName": "Олена Коваль",
+    "role": "Organizer"
+  }
+}
+
+assert {
+  res.status: eq 409
+}

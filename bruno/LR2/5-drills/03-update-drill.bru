@@ -1,0 +1,41 @@
+meta {
+  name: Зміна чернетки (204)
+  type: http
+  seq: 3
+}
+
+put {
+  url: {{baseUrl}}/api/drills/{{drillId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{organizerToken}}
+}
+
+body:json {
+  {
+    "type": "Shelter",
+    "groupIds": [
+      "{{groupId}}"
+    ],
+    "deadlineSeconds": 300,
+    "thresholdPercent": 90,
+    "comment": "Планове навчання"
+  }
+}
+
+assert {
+  res.status: eq 204
+}
+
+docs {
+  SQL:
+  ```sql
+  SELECT d."Type", d."Status", d."DeadlineSeconds", d."ThresholdPercent", g."Name" AS "Group"
+  FROM "Drills" d
+  JOIN "DrillGroups" dg ON dg."DrillId" = d."Id"
+  JOIN "Groups" g ON g."Id" = dg."GroupId";
+  ```
+}

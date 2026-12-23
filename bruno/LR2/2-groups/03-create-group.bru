@@ -1,0 +1,37 @@
+meta {
+  name: Створення групи (201)
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/groups
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{organizerToken}}
+}
+
+body:json {
+  {
+    "name": "{{groupName}}",
+    "description": "Навчальний корпус, 1 поверх"
+  }
+}
+
+assert {
+  res.status: eq 201
+}
+
+script:pre-request {
+  const stamp = new Date().toTimeString().slice(0, 8).replaceAll(':', '');
+  bru.setVar('groupName', `Корпус А-${stamp}`);
+}
+
+script:post-response {
+  if (res.status === 201) {
+    bru.setVar('groupId', res.body.id);
+  }
+}

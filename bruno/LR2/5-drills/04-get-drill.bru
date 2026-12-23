@@ -1,0 +1,21 @@
+meta {
+  name: Перегляд чернетки (200)
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/api/drills/{{drillId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{organizerToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.type: eq Shelter
+  res.body.deadlineSeconds: eq 300
+}

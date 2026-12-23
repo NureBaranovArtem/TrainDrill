@@ -1,0 +1,29 @@
+meta {
+  name: Чернетку видалено (404)
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/api/drills/{{drillId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{organizerToken}}
+}
+
+assert {
+  res.status: eq 404
+}
+
+docs {
+  SQL:
+  ```sql
+  SELECT u."Email", a."Action", a."Time"
+  FROM "AuditLog" a
+  JOIN "Users" u ON u."Id" = a."UserId"
+  ORDER BY a."Id";
+  ```
+}

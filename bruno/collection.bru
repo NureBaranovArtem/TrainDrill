@@ -1,0 +1,19 @@
+vars:pre-request {
+  baseUrl: http://localhost:5046
+  organizerEmail: organizer@example.com
+  groupName: Корпус А
+  adminToken: send-login-admin-first
+  organizerToken: send-login-organizer-first
+  groupId: send-create-group-first
+  notifierId: send-register-notifier-first
+  deviceKey: send-register-notifier-first
+  drillId: send-create-drill-first
+}
+
+docs {
+  Кожна лабораторна має власну папку: `LR2`, далі `LR3` тощо. Папку запускають окремо: **Run** у її меню.
+  
+  Щоб додати лабораторну, створіть у колекції папку `LR3` і запити в ній. Адреса сервера, середовища, токени та id спільні для всіх папок.
+  
+  Токени та id зберігаються до перезапуску Bruno, тому нова папка має починатися із запитів на вхід або запускатися після `LR2`.
+}

@@ -1,0 +1,33 @@
+meta {
+  name: Зміна групи (204)
+  type: http
+  seq: 4
+}
+
+put {
+  url: {{baseUrl}}/api/groups/{{groupId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{organizerToken}}
+}
+
+body:json {
+  {
+    "name": "{{groupName}}",
+    "description": "Навчальний корпус, 1–2 поверхи"
+  }
+}
+
+assert {
+  res.status: eq 204
+}
+
+docs {
+  SQL:
+  ```sql
+  SELECT "Name", "Description" FROM "Groups";
+  ```
+}

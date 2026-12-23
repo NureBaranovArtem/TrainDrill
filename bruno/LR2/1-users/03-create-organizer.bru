@@ -1,0 +1,41 @@
+meta {
+  name: Створення організатора (201)
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/users
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+body:json {
+  {
+    "email": "{{organizerEmail}}",
+    "password": "Demo-pass-2026",
+    "fullName": "Олена Коваль",
+    "role": "Organizer"
+  }
+}
+
+assert {
+  res.status: eq 201
+  res.body.role: eq Organizer
+}
+
+script:pre-request {
+  const stamp = new Date().toTimeString().slice(0, 8).replaceAll(':', '');
+  bru.setVar('organizerEmail', `organizer.${stamp}@example.com`);
+}
+
+docs {
+  SQL:
+  ```sql
+  SELECT "Email", "FullName", "Role", left("PasswordHash", 20) AS "Hash" FROM "Users";
+  ```
+}

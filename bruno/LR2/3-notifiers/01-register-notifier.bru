@@ -1,0 +1,46 @@
+meta {
+  name: Реєстрація сповіщувача (201)
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/notifiers
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+body:json {
+  {
+    "name": "Сповіщувач 101",
+    "location": "Аудиторія 101",
+    "groupId": "{{groupId}}",
+    "responsibleName": "Іван Петренко",
+    "responsiblePhone": "+380501234567"
+  }
+}
+
+assert {
+  res.status: eq 201
+  res.body.deviceKey: isString
+}
+
+script:post-response {
+  if (res.status === 201) {
+    bru.setVar('notifierId', res.body.id);
+    bru.setVar('deviceKey', res.body.deviceKey);
+  }
+}
+
+docs {
+  SQL:
+  ```sql
+  SELECT n."Name", n."Location", g."Name" AS "Group", left(n."DeviceKeyHash", 16) AS "KeyHash", n."LastSeenAt"
+  FROM "Notifiers" n
+  JOIN "Groups" g ON g."Id" = n."GroupId";
+  ```
+}

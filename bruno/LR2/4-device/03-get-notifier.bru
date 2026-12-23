@@ -1,0 +1,21 @@
+meta {
+  name: Стан сповіщувача оновлено (200)
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/notifiers/{{notifierId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.lastTemperature: eq 23.5
+  res.body.lastSeenAt: isString
+}

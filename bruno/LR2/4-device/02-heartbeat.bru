@@ -1,0 +1,35 @@
+meta {
+  name: Сигнал зв'язку з ключем (204)
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/device/heartbeat
+  body: json
+  auth: none
+}
+
+headers {
+  X-Device-Key: {{deviceKey}}
+}
+
+body:json {
+  {
+    "temperature": 23.5,
+    "rssi": -58,
+    "uptimeSec": 120,
+    "firmware": "1.0.0"
+  }
+}
+
+assert {
+  res.status: eq 204
+}
+
+docs {
+  SQL:
+  ```sql
+  SELECT "Type", "Temperature", "ServerTime" FROM "DeviceEvents" ORDER BY "Id" DESC;
+  ```
+}

@@ -1,0 +1,29 @@
+meta {
+  name: Крайній термін поза межами (400)
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/drills
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{organizerToken}}
+}
+
+body:json {
+  {
+    "type": "Evacuation",
+    "groupIds": [
+      "{{groupId}}"
+    ],
+    "deadlineSeconds": 10
+  }
+}
+
+assert {
+  res.status: eq 400
+}

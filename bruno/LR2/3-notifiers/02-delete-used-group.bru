@@ -1,0 +1,19 @@
+meta {
+  name: Видалення групи зі сповіщувачем (409)
+  type: http
+  seq: 2
+}
+
+delete {
+  url: {{baseUrl}}/api/groups/{{groupId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{organizerToken}}
+}
+
+assert {
+  res.status: eq 409
+}

@@ -1,0 +1,45 @@
+meta {
+  name: Створення чернетки з типовими значеннями (201)
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/drills
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{organizerToken}}
+}
+
+body:json {
+  {
+    "type": "Evacuation",
+    "groupIds": [
+      "{{groupId}}"
+    ],
+    "comment": "Планове навчання"
+  }
+}
+
+assert {
+  res.status: eq 201
+  res.body.status: eq Draft
+  res.body.deadlineSeconds: eq 180
+  res.body.thresholdPercent: eq 80
+}
+
+script:post-response {
+  if (res.status === 201) {
+    bru.setVar('drillId', res.body.id);
+  }
+}
+
+docs {
+  SQL:
+  ```sql
+  SELECT * FROM "Settings";
+  ```
+}

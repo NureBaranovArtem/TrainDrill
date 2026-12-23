@@ -1,0 +1,24 @@
+meta {
+  name: Сигнал зв'язку без ключа (401)
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/device/heartbeat
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "temperature": 23.5,
+    "rssi": -58,
+    "uptimeSec": 120,
+    "firmware": "1.0.0"
+  }
+}
+
+assert {
+  res.status: eq 401
+}
