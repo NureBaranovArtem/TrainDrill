@@ -13,23 +13,25 @@ internal sealed class UnitOfWork(TrainDrillDbContext db) : IUnitOfWork
         {
             await db.SaveChangesAsync(ct);
         }
-        catch (DbUpdateConcurrencyException)
+        catch (DbUpdateConcurrencyException e)
         {
-            throw new ConflictException("The record was changed by someone else. Try again.");
+            throw new ConflictException("The record was changed by someone else. Try again.", e);
         }
         catch (DbUpdateException e) when (e.InnerException is PostgresException
         {
             SqlState: PostgresErrorCodes.UniqueViolation
         })
         {
-            throw new ConflictException("A record with the same unique value already exists.");
+            throw new ConflictException("A record with the same unique value already exists.", e);
         }
         catch (DbUpdateException e) when (e.InnerException is PostgresException
         {
             SqlState: PostgresErrorCodes.ForeignKeyViolation or PostgresErrorCodes.RestrictViolation
         })
         {
-            throw new ConflictException("The record is still in use, or it refers to a record that doesn't exist.");
+            throw new ConflictException(
+                "The record is still in use, or it refers to a record that doesn't exist.",
+                e);
         }
     }
 }

@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.OpenApi;
 using TrainDrill.Api.Auth;
 using TrainDrill.Api.Errors;
@@ -11,7 +12,25 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddTrainDrillAuth();
-builder.Services.AddProblemDetails();
+builder.Services.AddProblemDetails(o =>
+{
+    if (!builder.Environment.IsDevelopment())
+    {
+        return;
+    }
+
+    o.CustomizeProblemDetails = context =>
+    {
+        var error = context.HttpContext.Features.Get<IExceptionHandlerFeature>()?.Error;
+        var debugInfo = context.ProblemDetails.Status == StatusCodes.Status500InternalServerError
+            ? error?.ToString()
+            : error?.InnerException?.GetBaseException().Message;
+        if (debugInfo is not null)
+        {
+            context.ProblemDetails.Extensions["exception"] = debugInfo;
+        }
+    };
+});
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 builder.Services.AddControllers().AddJsonOptions(o =>
 {

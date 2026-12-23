@@ -30,6 +30,8 @@
         "ASPNETCORE_HTTP_PORTS": "8080"
       },
       "publishAllPorts": true,
+      "httpPort": 5046,
+      "sslPort": 7103,
       "useSSL": true
     }
   }
