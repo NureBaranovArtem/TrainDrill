@@ -1,0 +1,35 @@
+meta {
+  name: Чернетка другого навчання: інша група, 60 с (201)
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api/drills
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{organizerToken}}
+}
+
+body:json {
+  {
+    "type": "Shelter",
+    "groupIds": [
+      "{{groupId2}}"
+    ],
+    "deadlineSeconds": 60
+  }
+}
+
+assert {
+  res.status: eq 201
+}
+
+script:post-response {
+  if (res.status === 201) {
+    bru.setVar('drillId2', res.body.id);
+  }
+}

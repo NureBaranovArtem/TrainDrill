@@ -14,13 +14,20 @@ internal sealed class DrillWorker(
 {
     private static readonly TimeSpan Interval = TimeSpan.FromSeconds(5);
 
-    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    // Separate loops, so a slow LLM call doesn't delay the completion of other drills.
+    protected override Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        return Task.WhenAll(
+            RepeatAsync("Completing drills", CompleteDueDrillsAsync, stoppingToken),
+            RepeatAsync("Writing a summary", WriteNextSummaryAsync, stoppingToken));
+    }
+
+    private async Task RepeatAsync(string step, Func<CancellationToken, Task> action, CancellationToken ct)
     {
         using var timer = new PeriodicTimer(Interval, clock);
-        while (await timer.WaitForNextTickAsync(stoppingToken))
+        while (await timer.WaitForNextTickAsync(ct))
         {
-            await RunSafelyAsync("Completing drills", CompleteDueDrillsAsync, stoppingToken);
-            await RunSafelyAsync("Writing a summary", WriteNextSummaryAsync, stoppingToken);
+            await RunSafelyAsync(step, action, ct);
         }
     }
 

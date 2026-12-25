@@ -1,0 +1,20 @@
+meta {
+  name: Друге навчання: час сповіщувача вичерпано (200)
+  type: http
+  seq: 9
+}
+
+get {
+  url: {{baseUrl}}/api/drills/{{drillId2}}/status
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{organizerToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.groups[0].notifiers[0].status: eq TimedOut
+}

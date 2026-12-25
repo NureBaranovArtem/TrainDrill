@@ -1,7 +1,7 @@
 meta {
-  name: Сповіщувач 2 отримує команду (200)
+  name: Сповіщувач 1 знову запитує команду (200)
   type: http
-  seq: 8
+  seq: 14
 }
 
 get {
@@ -11,13 +11,12 @@ get {
 }
 
 headers {
-  X-Device-Key: {{deviceKey2}}
+  X-Device-Key: {{deviceKey}}
 }
 
 assert {
   res.status: eq 200
   res.body.kind: eq Alert
-  res.body.drillType: eq Evacuation
 }
 
 script:post-response {

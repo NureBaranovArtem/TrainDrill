@@ -1,0 +1,29 @@
+meta {
+  name: Реєстрація сповіщувача 3 у другій групі (201)
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/api/notifiers
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+body:json {
+  {
+    "name": "Сповіщувач 201",
+    "location": "Аудиторія 201",
+    "groupId": "{{groupId2}}",
+    "responsibleName": "Олег Бондар",
+    "responsiblePhone": "+380500000003"
+  }
+}
+
+assert {
+  res.status: eq 201
+}

@@ -1,0 +1,36 @@
+meta {
+  name: Створення другої групи (201)
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/api/groups
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{organizerToken}}
+}
+
+body:json {
+  {
+    "name": "{{groupName2}}"
+  }
+}
+
+assert {
+  res.status: eq 201
+}
+
+script:pre-request {
+  const stamp = new Date().toTimeString().slice(0, 8).replaceAll(':', '');
+  bru.setVar('groupName2', `Корпус Б-${stamp}`);
+}
+
+script:post-response {
+  if (res.status === 201) {
+    bru.setVar('groupId2', res.body.id);
+  }
+}

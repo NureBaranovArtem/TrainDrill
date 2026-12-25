@@ -1,0 +1,28 @@
+meta {
+  name: Текстовий підсумок навчання (200)
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/api/drills/{{drillId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{organizerToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.summaryText: isString
+}
+
+script:pre-request {
+  // The LLM has up to 15 s to answer.
+  const left = Number(bru.getVar('summaryBy')) - Date.now();
+  if (left > 0) {
+    await bru.sleep(left);
+  }
+}

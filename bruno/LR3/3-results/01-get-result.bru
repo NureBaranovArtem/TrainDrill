@@ -19,18 +19,20 @@ assert {
   res.body.status: eq Completed
   res.body.result.passed: eq true
   res.body.result.confirmedPercent: eq 100
-  res.body.summaryText: isString
 }
 
 script:pre-request {
-  // The background worker checks drills every 5 s and may need up to 15 s for the LLM summary.
-  await new Promise(resolve => setTimeout(resolve, 25000));
+  // The background worker completes drills every 5 s.
+  const left = Number(bru.getVar('completedBy')) - Date.now();
+  if (left > 0) {
+    await bru.sleep(left);
+  }
 }
 
 docs {
   SQL:
   ```sql
-  SELECT "Status", "Passed", "Total", "Confirmed", "AvgDeliveryMs", "AvgReactionMs", "SummaryText"
+  SELECT "Status", "Passed", "Total", "Confirmed", "AvgDeliveryMs", "AvgReactionMs"
   FROM "Drills" ORDER BY "CreatedAt" DESC;
   ```
 }

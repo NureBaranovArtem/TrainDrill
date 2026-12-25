@@ -1,7 +1,7 @@
 meta {
-  name: Повторне підтвердження нічого не змінює (204)
+  name: Сповіщувач 2: підтверджено (204)
   type: http
-  seq: 11
+  seq: 12
 }
 
 post {
@@ -16,10 +16,15 @@ headers {
 
 body:json {
   {
-    "temperature": 40
+    "deviceTime": "{{deviceTime}}",
+    "temperature": 23.5
   }
 }
 
 assert {
   res.status: eq 204
+}
+
+script:pre-request {
+  bru.setVar('deviceTime', new Date().toISOString());
 }

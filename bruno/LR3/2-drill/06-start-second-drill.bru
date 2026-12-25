@@ -1,0 +1,25 @@
+meta {
+  name: Одночасний запуск другого навчання (204)
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/api/drills/{{drillId2}}/start
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{organizerToken}}
+}
+
+assert {
+  res.status: eq 204
+}
+
+script:post-response {
+  if (res.status === 204) {
+    bru.setVar('drill2CompletedBy', Date.now() + 67000);
+  }
+}

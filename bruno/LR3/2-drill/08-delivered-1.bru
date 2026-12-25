@@ -1,11 +1,11 @@
 meta {
-  name: Сповіщувач 1: підтверджено (204)
+  name: Сповіщувач 1: доставлено (204)
   type: http
-  seq: 13
+  seq: 8
 }
 
 post {
-  url: {{baseUrl}}/api/device/commands/{{commandId}}/confirm
+  url: {{baseUrl}}/api/device/commands/{{commandId}}/delivered
   body: json
   auth: none
 }
@@ -16,8 +16,7 @@ headers {
 
 body:json {
   {
-    "deviceTime": "{{deviceTime}}",
-    "temperature": 22
+    "deviceTime": "{{deviceTime}}"
   }
 }
 

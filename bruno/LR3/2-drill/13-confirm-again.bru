@@ -1,0 +1,25 @@
+meta {
+  name: Повторне підтвердження нічого не змінює (204)
+  type: http
+  seq: 13
+}
+
+post {
+  url: {{baseUrl}}/api/device/commands/{{commandId}}/confirm
+  body: json
+  auth: none
+}
+
+headers {
+  X-Device-Key: {{deviceKey2}}
+}
+
+body:json {
+  {
+    "temperature": 40
+  }
+}
+
+assert {
+  res.status: eq 204
+}

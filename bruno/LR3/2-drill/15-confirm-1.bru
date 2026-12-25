@@ -1,7 +1,7 @@
 meta {
-  name: Сповіщувач 2: підтверджено (204)
+  name: Сповіщувач 1: підтверджено (204)
   type: http
-  seq: 10
+  seq: 15
 }
 
 post {
@@ -11,13 +11,13 @@ post {
 }
 
 headers {
-  X-Device-Key: {{deviceKey2}}
+  X-Device-Key: {{deviceKey}}
 }
 
 body:json {
   {
     "deviceTime": "{{deviceTime}}",
-    "temperature": 23.5
+    "temperature": 22
   }
 }
 
@@ -27,4 +27,11 @@ assert {
 
 script:pre-request {
   bru.setVar('deviceTime', new Date().toISOString());
+}
+
+script:post-response {
+  if (res.status === 204) {
+    bru.setVar('completedBy', Date.now() + 7000);
+    bru.setVar('summaryBy', Date.now() + 27000);
+  }
 }
