@@ -1,0 +1,21 @@
+meta {
+  name: Статистика групи за період (200)
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/api/stats/groups/{{groupId}}?from=2026-01-01
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{organizerToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.drillCount: eq 1
+  res.body.passedPercent: eq 100
+}

@@ -1,0 +1,26 @@
+meta {
+  name: Скасування навчання (204)
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api/drills/{{drillId}}/cancel
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{organizerToken}}
+}
+
+assert {
+  res.status: eq 204
+}
+
+docs {
+  SQL:
+  ```sql
+  SELECT "NotifierId", "Status" FROM "AlertCommands" ORDER BY "CreatedAt" DESC;
+  ```
+}

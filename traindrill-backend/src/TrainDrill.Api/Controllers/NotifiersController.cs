@@ -15,7 +15,7 @@ namespace TrainDrill.Api.Controllers;
 [ProducesResponseType(StatusCodes.Status403Forbidden)]
 public sealed class NotifiersController(INotifierQueries queries) : ControllerBase
 {
-    /// <summary>Lists all notifiers.</summary>
+    /// <summary>Lists all notifiers with their online and overheating state.</summary>
     [HttpGet]
     [ProducesResponseType<IReadOnlyList<NotifierDto>>(StatusCodes.Status200OK)]
     public async Task<IReadOnlyList<NotifierDto>> List(CancellationToken ct)
@@ -91,5 +91,18 @@ public sealed class NotifiersController(INotifierQueries queries) : ControllerBa
         CancellationToken ct)
     {
         return await handler.HandleAsync(id, ct);
+    }
+
+    /// <summary>Asks the notifier to restart. It gets the command on its next poll outside a drill.</summary>
+    [HttpPost("{id:guid}/reboot")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Reboot(
+        Guid id,
+        [FromServices] RequestRebootHandler handler,
+        CancellationToken ct)
+    {
+        await handler.HandleAsync(id, ct);
+        return NoContent();
     }
 }

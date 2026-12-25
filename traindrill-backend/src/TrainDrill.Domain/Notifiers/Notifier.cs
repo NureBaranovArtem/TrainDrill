@@ -58,4 +58,37 @@ public sealed class Notifier
         LastTemperature = temperature;
         return DeviceEvent.Heartbeat(Id, temperature, now);
     }
+
+    public DeviceEvent RecordConfirmation(
+        Guid drillId,
+        double? temperature,
+        DateTimeOffset? deviceTime,
+        DateTimeOffset now)
+    {
+        LastTemperature = temperature ?? LastTemperature;
+        return DeviceEvent.Confirmed(Id, drillId, temperature, deviceTime, now);
+    }
+
+    public bool IsOnline(DateTimeOffset now, TimeSpan timeout)
+    {
+        return now - LastSeenAt <= timeout;
+    }
+
+    public bool IsOverheating(double thresholdCelsius)
+    {
+        return LastTemperature >= thresholdCelsius;
+    }
+
+    public void RequestReboot()
+    {
+        RebootRequested = true;
+    }
+
+    /// <summary>Returns true once per request.</summary>
+    public bool TakeRebootRequest()
+    {
+        var requested = RebootRequested;
+        RebootRequested = false;
+        return requested;
+    }
 }

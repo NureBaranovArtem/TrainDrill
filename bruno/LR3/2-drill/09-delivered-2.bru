@@ -1,0 +1,29 @@
+meta {
+  name: Сповіщувач 2: доставлено (204)
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{baseUrl}}/api/device/commands/{{commandId}}/delivered
+  body: json
+  auth: none
+}
+
+headers {
+  X-Device-Key: {{deviceKey2}}
+}
+
+body:json {
+  {
+    "deviceTime": "{{deviceTime}}"
+  }
+}
+
+assert {
+  res.status: eq 204
+}
+
+script:pre-request {
+  bru.setVar('deviceTime', new Date().toISOString());
+}

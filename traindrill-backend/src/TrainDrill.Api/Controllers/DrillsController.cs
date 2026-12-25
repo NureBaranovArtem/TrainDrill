@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TrainDrill.Application.Abstractions;
 using TrainDrill.Application.Drills;
+using TrainDrill.Application.Summaries;
 using TrainDrill.Domain.Drills;
 using TrainDrill.Domain.Users;
 
@@ -16,7 +17,7 @@ namespace TrainDrill.Api.Controllers;
 public sealed class DrillsController(IDrillQueries queries) : ControllerBase
 {
     /// <summary>Lists drills, newest first.</summary>
-    /// <param name="status">Leave out to list drills in every status.</param>
+    /// <param name="status">Leave out to list drills in every status. Completed is the archive.</param>
     [HttpGet]
     [ProducesResponseType<IReadOnlyList<DrillDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -79,5 +80,64 @@ public sealed class DrillsController(IDrillQueries queries) : ControllerBase
     {
         await handler.HandleAsync(id, ct);
         return NoContent();
+    }
+
+    /// <summary>Starts a draft: every enabled notifier in its groups gets an alert command.</summary>
+    /// <remarks>
+    /// Gives 409 if a group is already in a running drill or has no enabled notifier.
+    /// The drill completes by itself when everyone has confirmed or the deadline passes.
+    /// </remarks>
+    [HttpPost("{id:guid}/start")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Start(Guid id, [FromServices] StartDrillHandler handler, CancellationToken ct)
+    {
+        await handler.HandleAsync(id, ct);
+        return NoContent();
+    }
+
+    /// <summary>Cancels a running drill. It gets no result.</summary>
+    [HttpPost("{id:guid}/cancel")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Cancel(Guid id, [FromServices] CancelDrillHandler handler, CancellationToken ct)
+    {
+        await handler.HandleAsync(id, ct);
+        return NoContent();
+    }
+
+    /// <summary>Returns the drill's state by group and notifier, during the drill and after it.</summary>
+    [HttpGet("{id:guid}/status")]
+    [ProducesResponseType<DrillStatusDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<DrillStatusDto> GetStatus(Guid id, CancellationToken ct)
+    {
+        return await queries.GetStatusAsync(id, ct) ?? throw new NotFoundException(nameof(Drill), id);
+    }
+
+    /// <summary>
+    /// Lists the drill's device events, oldest first: deliveries, confirmations and heartbeats sent during it.
+    /// </summary>
+    [HttpGet("{id:guid}/events")]
+    [ProducesResponseType<IReadOnlyList<DeviceEventDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IReadOnlyList<DeviceEventDto>> GetEvents(Guid id, CancellationToken ct)
+    {
+        return await queries.GetEventsAsync(id, ct) ?? throw new NotFoundException(nameof(Drill), id);
+    }
+
+    /// <summary>Writes the summary of a completed drill again and returns it.</summary>
+    [HttpPost("{id:guid}/summary")]
+    [ProducesResponseType<SummaryResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<SummaryResponse> RegenerateSummary(
+        Guid id,
+        [FromServices] RegenerateSummaryHandler handler,
+        CancellationToken ct)
+    {
+        return await handler.HandleAsync(id, ct);
     }
 }

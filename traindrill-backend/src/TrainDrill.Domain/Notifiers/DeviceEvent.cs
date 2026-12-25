@@ -29,4 +29,38 @@ public sealed class DeviceEvent
             ServerTime = now
         };
     }
+
+    public static DeviceEvent Delivered(
+        Guid notifierId,
+        Guid drillId,
+        DateTimeOffset? deviceTime,
+        DateTimeOffset now)
+    {
+        return new DeviceEvent
+        {
+            NotifierId = notifierId,
+            DrillId = drillId,
+            Type = DeviceEventType.Delivered,
+            DeviceTime = deviceTime?.ToUniversalTime(),
+            ServerTime = now
+        };
+    }
+
+    public static DeviceEvent Confirmed(
+        Guid notifierId,
+        Guid drillId,
+        double? temperature,
+        DateTimeOffset? deviceTime,
+        DateTimeOffset now)
+    {
+        return new DeviceEvent
+        {
+            NotifierId = notifierId,
+            DrillId = drillId,
+            Type = DeviceEventType.Confirmed,
+            Temperature = temperature,
+            DeviceTime = deviceTime?.ToUniversalTime(),
+            ServerTime = now
+        };
+    }
 }

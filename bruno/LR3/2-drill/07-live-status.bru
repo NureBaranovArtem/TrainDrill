@@ -1,0 +1,22 @@
+meta {
+  name: Поточний стан навчання (200)
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/api/drills/{{drillId}}/status
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{organizerToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.status: eq Running
+  res.body.total: eq 2
+  res.body.delivered: eq 1
+}

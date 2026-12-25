@@ -70,3 +70,14 @@ public sealed class ReplaceDeviceKeyHandler(
         return new DeviceKeyResponse(id, deviceKey);
     }
 }
+
+public sealed class RequestRebootHandler(INotifierRepository notifiers, IAuditLog audit, IUnitOfWork unitOfWork)
+{
+    public async Task HandleAsync(Guid id, CancellationToken ct)
+    {
+        var notifier = await notifiers.GetAsync(id, ct) ?? throw new NotFoundException(nameof(Notifier), id);
+        notifier.RequestReboot();
+        audit.Record("Notifier.Reboot", nameof(Notifier), id);
+        await unitOfWork.SaveChangesAsync(ct);
+    }
+}

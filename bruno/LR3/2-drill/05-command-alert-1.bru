@@ -1,0 +1,27 @@
+meta {
+  name: Сповіщувач 1 отримує команду (200)
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/api/device/command
+  body: none
+  auth: none
+}
+
+headers {
+  X-Device-Key: {{deviceKey}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.kind: eq Alert
+  res.body.drillType: eq Evacuation
+}
+
+script:post-response {
+  if (res.status === 200) {
+    bru.setVar('commandId', res.body.id);
+  }
+}

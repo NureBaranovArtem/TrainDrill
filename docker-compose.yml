@@ -30,6 +30,8 @@ services:
       Jwt__Key: ${JWT_KEY:?set it in .env}
       Seed__AdminEmail: ${ADMIN_EMAIL:?set it in .env}
       Seed__AdminPassword: ${ADMIN_PASSWORD:?set it in .env}
+      Gemini__ApiKey: ${GEMINI_API_KEY:-}
+      Gemini__Model: ${GEMINI_MODEL:-}
     ports:
       - "127.0.0.1:${BACKEND_PORT:-8080}:8080"
     restart: unless-stopped

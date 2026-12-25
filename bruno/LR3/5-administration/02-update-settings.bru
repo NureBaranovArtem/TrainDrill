@@ -1,0 +1,35 @@
+meta {
+  name: Зміна порогу температури (204)
+  type: http
+  seq: 2
+}
+
+put {
+  url: {{baseUrl}}/api/settings
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+body:json {
+  {
+    "defaultDeadlineSeconds": 180,
+    "defaultThresholdPercent": 80,
+    "temperatureWarningCelsius": 30,
+    "onlineTimeoutSeconds": 90
+  }
+}
+
+assert {
+  res.status: eq 204
+}
+
+docs {
+  SQL:
+  ```sql
+  SELECT * FROM "Settings";
+  ```
+}

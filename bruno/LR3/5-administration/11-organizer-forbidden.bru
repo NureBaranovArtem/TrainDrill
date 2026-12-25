@@ -1,0 +1,19 @@
+meta {
+  name: Організатор запитує журнал дій (403)
+  type: http
+  seq: 11
+}
+
+get {
+  url: {{baseUrl}}/api/audit-log
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{organizerToken}}
+}
+
+assert {
+  res.status: eq 403
+}

@@ -1,0 +1,28 @@
+meta {
+  name: Сигнал зв'язку з високою температурою (204)
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/device/heartbeat
+  body: json
+  auth: none
+}
+
+headers {
+  X-Device-Key: {{deviceKey}}
+}
+
+body:json {
+  {
+    "temperature": 35,
+    "rssi": -58,
+    "uptimeSec": 600,
+    "firmware": "1.0.0"
+  }
+}
+
+assert {
+  res.status: eq 204
+}

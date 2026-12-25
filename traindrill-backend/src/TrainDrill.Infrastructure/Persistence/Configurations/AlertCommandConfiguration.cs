@@ -8,6 +8,8 @@ namespace TrainDrill.Infrastructure.Persistence.Configurations;
 
 internal sealed class AlertCommandConfiguration : IEntityTypeConfiguration<AlertCommand>
 {
+    public const string ActiveNotifierIndex = "IX_AlertCommands_NotifierId_Active";
+
     public void Configure(EntityTypeBuilder<AlertCommand> builder)
     {
         builder.Property(c => c.Id).ValueGeneratedNever();
@@ -16,7 +18,7 @@ internal sealed class AlertCommandConfiguration : IEntityTypeConfiguration<Alert
 
         // A notifier can't be in two drills at once, even if two starts race.
         builder.HasIndex(c => c.NotifierId).IsUnique()
-            .HasDatabaseName("IX_AlertCommands_NotifierId_Active")
+            .HasDatabaseName(ActiveNotifierIndex)
             .HasFilter("\"Status\" IN ('Pending', 'Delivered')");
 
         builder.HasOne<Drill>().WithMany().HasForeignKey(c => c.DrillId).OnDelete(DeleteBehavior.Restrict);

@@ -1,0 +1,26 @@
+meta {
+  name: Запуск навчання (204)
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/drills/{{drillId}}/start
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{organizerToken}}
+}
+
+assert {
+  res.status: eq 204
+}
+
+docs {
+  SQL:
+  ```sql
+  SELECT "NotifierId", "Status", "CreatedAt" FROM "AlertCommands" ORDER BY "CreatedAt" DESC;
+  ```
+}

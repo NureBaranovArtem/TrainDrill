@@ -13,12 +13,13 @@ public interface ICurrentUser
 
 public interface IAuditLog
 {
-    void Record(string action, string entity, Guid entityId);
+    void Record(string action, string entity, Guid? entityId);
 }
 
 public interface ISystemSettings
 {
     Task<SystemSettings> GetAsync(CancellationToken ct);
+    Task UpdateAsync(SystemSettings settings, CancellationToken ct);
 }
 
 public sealed record SystemSettings(
@@ -37,4 +38,10 @@ public interface IDeviceKeyService
 {
     string Generate();
     string Hash(string deviceKey);
+}
+
+public interface ILlmClient
+{
+    /// <summary>Returns null if no API key is set. Throws if the call fails or takes too long.</summary>
+    Task<string?> GenerateAsync(string instructions, string input, CancellationToken ct);
 }

@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using TrainDrill.Application.Abstractions;
 using TrainDrill.Domain.Common;
+using TrainDrill.Infrastructure.Persistence.Configurations;
 
 namespace TrainDrill.Infrastructure.Persistence;
 
@@ -16,6 +17,13 @@ internal sealed class UnitOfWork(TrainDrillDbContext db) : IUnitOfWork
         catch (DbUpdateConcurrencyException e)
         {
             throw new ConflictException("The record was changed by someone else. Try again.", e);
+        }
+        catch (DbUpdateException e) when (e.InnerException is PostgresException
+        {
+            ConstraintName: AlertCommandConfiguration.ActiveNotifierIndex
+        })
+        {
+            throw new ConflictException("A selected notifier is already in another running drill.", e);
         }
         catch (DbUpdateException e) when (e.InnerException is PostgresException
         {

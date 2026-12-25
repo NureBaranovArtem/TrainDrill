@@ -1,0 +1,36 @@
+meta {
+  name: Реєстрація сповіщувача 2 (201)
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/api/notifiers
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+body:json {
+  {
+    "name": "Сповіщувач 102",
+    "location": "Аудиторія 102",
+    "groupId": "{{groupId}}",
+    "responsibleName": "Марія Шевченко",
+    "responsiblePhone": "+380500000002"
+  }
+}
+
+assert {
+  res.status: eq 201
+}
+
+script:post-response {
+  if (res.status === 201) {
+    bru.setVar('notifierId2', res.body.id);
+    bru.setVar('deviceKey2', res.body.deviceKey);
+  }
+}

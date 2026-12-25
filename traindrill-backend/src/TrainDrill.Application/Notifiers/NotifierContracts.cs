@@ -20,6 +20,9 @@ public sealed record UpdateNotifierRequest(
 /// <param name="DeviceKey">Shown only in this response; the server keeps just its hash.</param>
 public sealed record DeviceKeyResponse(Guid Id, string DeviceKey);
 
+/// <param name="RebootRequested">True until the notifier picks the reboot command up.</param>
+/// <param name="IsOnline">The last heartbeat is within the online timeout from settings.</param>
+/// <param name="IsOverheating">The last temperature reached the warning threshold from settings.</param>
 public sealed record NotifierDto(
     Guid Id,
     string Name,
@@ -28,8 +31,11 @@ public sealed record NotifierDto(
     string ResponsibleName,
     string ResponsiblePhone,
     bool IsEnabled,
+    bool RebootRequested,
     DateTimeOffset? LastSeenAt,
-    double? LastTemperature);
+    double? LastTemperature,
+    bool IsOnline,
+    bool IsOverheating);
 
 public interface INotifierQueries
 {

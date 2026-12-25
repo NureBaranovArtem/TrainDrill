@@ -1,0 +1,20 @@
+meta {
+  name: Повторне формування підсумку (200)
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api/drills/{{drillId}}/summary
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{organizerToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.text: isString
+}

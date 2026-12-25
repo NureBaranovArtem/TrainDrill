@@ -1,0 +1,21 @@
+meta {
+  name: Моніторинг: на зв'язку, перегрів (200)
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/api/notifiers/{{notifierId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.isOnline: eq true
+  res.body.isOverheating: eq true
+}

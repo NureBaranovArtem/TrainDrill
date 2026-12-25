@@ -1,0 +1,20 @@
+meta {
+  name: Сповіщувач вимикає індикацію: Idle (200)
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/api/device/command
+  body: none
+  auth: none
+}
+
+headers {
+  X-Device-Key: {{deviceKey}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.kind: eq Idle
+}

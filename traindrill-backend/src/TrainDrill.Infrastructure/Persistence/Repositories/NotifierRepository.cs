@@ -18,6 +18,13 @@ internal sealed class NotifierRepository(TrainDrillDbContext db) : INotifierRepo
             .FirstOrDefaultAsync(ct);
     }
 
+    public async Task<IReadOnlyList<Notifier>> GetEnabledInGroupsAsync(
+        IReadOnlyCollection<Guid> groupIds,
+        CancellationToken ct)
+    {
+        return await db.Notifiers.Where(n => n.IsEnabled && groupIds.Contains(n.GroupId)).ToListAsync(ct);
+    }
+
     public void Add(Notifier notifier)
     {
         db.Notifiers.Add(notifier);

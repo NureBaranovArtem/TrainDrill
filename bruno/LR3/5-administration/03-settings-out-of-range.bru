@@ -1,0 +1,28 @@
+meta {
+  name: Значення поза межами (400)
+  type: http
+  seq: 3
+}
+
+put {
+  url: {{baseUrl}}/api/settings
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+body:json {
+  {
+    "defaultDeadlineSeconds": 180,
+    "defaultThresholdPercent": 150,
+    "temperatureWarningCelsius": 45,
+    "onlineTimeoutSeconds": 90
+  }
+}
+
+assert {
+  res.status: eq 400
+}

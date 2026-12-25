@@ -1,0 +1,30 @@
+meta {
+  name: Сповіщувач 2: підтверджено (204)
+  type: http
+  seq: 10
+}
+
+post {
+  url: {{baseUrl}}/api/device/commands/{{commandId}}/confirm
+  body: json
+  auth: none
+}
+
+headers {
+  X-Device-Key: {{deviceKey2}}
+}
+
+body:json {
+  {
+    "deviceTime": "{{deviceTime}}",
+    "temperature": 23.5
+  }
+}
+
+assert {
+  res.status: eq 204
+}
+
+script:pre-request {
+  bru.setVar('deviceTime', new Date().toISOString());
+}

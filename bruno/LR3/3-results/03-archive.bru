@@ -1,0 +1,19 @@
+meta {
+  name: Архів завершених навчань (200)
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/drills?status=Completed
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{organizerToken}}
+}
+
+assert {
+  res.status: eq 200
+}

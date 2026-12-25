@@ -1,0 +1,25 @@
+meta {
+  name: Підтвердження до доставки (409)
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/device/commands/{{commandId}}/confirm
+  body: json
+  auth: none
+}
+
+headers {
+  X-Device-Key: {{deviceKey}}
+}
+
+body:json {
+  {
+    "temperature": 22
+  }
+}
+
+assert {
+  res.status: eq 409
+}
