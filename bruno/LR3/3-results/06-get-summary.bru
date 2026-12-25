@@ -20,7 +20,7 @@ assert {
 }
 
 script:pre-request {
-  // The LLM has up to 15 s to answer.
+  // The background worker writes summaries every 5 s.
   const left = Number(bru.getVar('summaryBy')) - Date.now();
   if (left > 0) {
     await bru.sleep(left);

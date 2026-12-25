@@ -28,10 +28,7 @@ internal sealed class GeminiClient(HttpClient http, IOptions<GeminiOptions> opti
         request.Content = JsonContent.Create(new
         {
             systemInstruction = new { parts = new[] { new { text = instructions } } },
-            contents = new[] { new { role = "user", parts = new[] { new { text = input } } } },
-
-            // At the default thinking level the answer often takes longer than the timeout.
-            generationConfig = new { thinkingConfig = new { thinkingLevel = "low" } }
+            contents = new[] { new { role = "user", parts = new[] { new { text = input } } } }
         });
 
         using var response = await http.SendAsync(request, ct);

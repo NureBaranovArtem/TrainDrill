@@ -25,7 +25,7 @@ namespace TrainDrill.Infrastructure;
 
 public static class DependencyInjection
 {
-    private static readonly TimeSpan LlmTimeout = TimeSpan.FromSeconds(15);
+    private static readonly TimeSpan LlmTimeout = TimeSpan.FromSeconds(60);
 
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
