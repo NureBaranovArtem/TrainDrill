@@ -1,7 +1,7 @@
 meta {
-  name: Команда до запуску: Idle (200)
+  name: Сповіщувач 1: отримано Reboot (200)
   type: http
-  seq: 2
+  seq: 4
 }
 
 get {
@@ -16,5 +16,5 @@ headers {
 
 assert {
   res.status: eq 200
-  res.body.kind: eq Idle
+  res.body.kind: eq Reboot
 }

@@ -1,7 +1,7 @@
 meta {
   name: Експорт даних у JSON (200)
   type: http
-  seq: 12
+  seq: 7
 }
 
 get {
@@ -16,6 +16,5 @@ auth:bearer {
 
 assert {
   res.status: eq 200
-  res.body.users: isArray
-  res.body.deviceEvents: isArray
+  res.body.drills: isArray
 }

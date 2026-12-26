@@ -1,5 +1,5 @@
 meta {
-  name: Запуск навчання (204)
+  name: Організатор: запуск навчання (204)
   type: http
   seq: 2
 }
@@ -16,4 +16,11 @@ auth:bearer {
 
 assert {
   res.status: eq 204
+}
+
+docs {
+  SQL:
+  ```sql
+  SELECT "NotifierId", "Status", "CreatedAt" FROM "AlertCommands" ORDER BY "CreatedAt" DESC;
+  ```
 }

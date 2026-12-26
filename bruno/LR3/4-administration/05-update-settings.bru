@@ -1,7 +1,7 @@
 meta {
-  name: Зміна порогу температури (204)
+  name: Зміна системних налаштувань (204)
   type: http
-  seq: 2
+  seq: 5
 }
 
 put {
@@ -18,8 +18,8 @@ body:json {
   {
     "defaultDeadlineSeconds": 180,
     "defaultThresholdPercent": 80,
-    "temperatureWarningCelsius": 30,
-    "onlineTimeoutSeconds": 90
+    "temperatureWarningCelsius": 45,
+    "onlineTimeoutSeconds": 120
   }
 }
 

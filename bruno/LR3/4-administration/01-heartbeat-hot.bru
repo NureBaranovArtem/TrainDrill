@@ -1,7 +1,7 @@
 meta {
-  name: Сигнал зв'язку з високою температурою (204)
+  name: Сповіщувач 1: сигнал зв'язку, 50 °C (204)
   type: http
-  seq: 4
+  seq: 1
 }
 
 post {
@@ -16,7 +16,7 @@ headers {
 
 body:json {
   {
-    "temperature": 35,
+    "temperature": 50,
     "rssi": -58,
     "uptimeSec": 600,
     "firmware": "1.0.0"

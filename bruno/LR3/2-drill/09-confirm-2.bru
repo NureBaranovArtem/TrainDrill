@@ -1,23 +1,23 @@
 meta {
-  name: Сповіщувач 1: підтверджено (204)
+  name: Сповіщувач 2: натиснуто кнопку (204)
   type: http
-  seq: 15
+  seq: 9
 }
 
 post {
-  url: {{baseUrl}}/api/device/commands/{{commandId}}/confirm
+  url: {{baseUrl}}/api/device/commands/{{commandId2}}/confirm
   body: json
   auth: none
 }
 
 headers {
-  X-Device-Key: {{deviceKey}}
+  X-Device-Key: {{deviceKey2}}
 }
 
 body:json {
   {
     "deviceTime": "{{deviceTime}}",
-    "temperature": 22
+    "temperature": 23.5
   }
 }
 
@@ -31,7 +31,6 @@ script:pre-request {
 
 script:post-response {
   if (res.status === 204) {
-    bru.setVar('completedBy', Date.now() + 7000);
-    bru.setVar('summaryBy', Date.now() + 27000);
+    bru.setVar('resultReadyAt', Date.now() + 20000);
   }
 }

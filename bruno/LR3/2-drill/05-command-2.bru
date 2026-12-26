@@ -1,7 +1,7 @@
 meta {
-  name: Сповіщувач 2 отримує команду (200)
+  name: Сповіщувач 2: запит команди (200)
   type: http
-  seq: 10
+  seq: 5
 }
 
 get {
@@ -22,6 +22,6 @@ assert {
 
 script:post-response {
   if (res.status === 200) {
-    bru.setVar('commandId', res.body.id);
+    bru.setVar('commandId2', res.body.id);
   }
 }

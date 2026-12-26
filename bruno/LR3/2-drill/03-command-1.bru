@@ -1,7 +1,7 @@
 meta {
-  name: Сповіщувач 1 знову запитує команду (200)
+  name: Сповіщувач 1: запит команди (200)
   type: http
-  seq: 14
+  seq: 3
 }
 
 get {
@@ -17,6 +17,7 @@ headers {
 assert {
   res.status: eq 200
   res.body.kind: eq Alert
+  res.body.drillType: eq Evacuation
 }
 
 script:post-response {

@@ -1,11 +1,11 @@
 meta {
-  name: Архів завершених навчань (200)
+  name: Журнал подій пристроїв (200)
   type: http
   seq: 3
 }
 
 get {
-  url: {{baseUrl}}/api/drills?status=Completed
+  url: {{baseUrl}}/api/drills/{{drillId}}/events
   body: none
   auth: bearer
 }
@@ -16,4 +16,5 @@ auth:bearer {
 
 assert {
   res.status: eq 200
+  res.body: length 4
 }

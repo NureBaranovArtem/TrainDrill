@@ -1,11 +1,11 @@
 meta {
   name: Журнал дій користувачів (200)
   type: http
-  seq: 10
+  seq: 6
 }
 
 get {
-  url: {{baseUrl}}/api/audit-log?limit=50
+  url: {{baseUrl}}/api/audit-log?limit=20
   body: none
   auth: bearer
 }
@@ -16,4 +16,5 @@ auth:bearer {
 
 assert {
   res.status: eq 200
+  res.body[0].action: eq Settings.Update
 }

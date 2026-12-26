@@ -1,7 +1,7 @@
 meta {
-  name: Підтвердження до доставки (409)
+  name: Сповіщувач 1: натиснуто кнопку (204)
   type: http
-  seq: 4
+  seq: 7
 }
 
 post {
@@ -16,10 +16,15 @@ headers {
 
 body:json {
   {
+    "deviceTime": "{{deviceTime}}",
     "temperature": 22
   }
 }
 
 assert {
-  res.status: eq 409
+  res.status: eq 204
+}
+
+script:pre-request {
+  bru.setVar('deviceTime', new Date().toISOString());
 }
