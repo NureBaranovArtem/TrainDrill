@@ -3,7 +3,8 @@
 namespace {
 constexpr size_t MAX_LINE_LENGTH = 256;
 constexpr uint16_t MIN_POLL_SECONDS = 1;
-constexpr uint16_t MAX_POLL_SECONDS = 60;
+// Heartbeats are sent after a poll. Three times this interval must stay below the server's 90 s online timeout.
+constexpr uint16_t MAX_POLL_SECONDS = 20;
 
 constexpr char HELP[] =
     "Commands:\n"
@@ -11,7 +12,7 @@ constexpr char HELP[] =
     "  wifi <ssid> [password]  set the Wi-Fi network\n"
     "  server <https url>      set the server address\n"
     "  key <device key>        set the device key\n"
-    "  poll <seconds>          set the poll interval, 1-60\n"
+    "  poll <seconds>          set the poll interval, 1-20\n"
     "  powersave on|off        poll three times less often\n"
     "  reset                   restore the factory settings\n"
     "  reboot                  restart the notifier\n";

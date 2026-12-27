@@ -56,6 +56,10 @@ void handleConsole() {
     api.configure(settings.serverUrl, settings.deviceKey);
     nextExchangeAt = millis();
     nextHeartbeatAt = nextExchangeAt;
+    if (!api.isConfigured()) {
+        state.dropAlert();
+    }
+
     if (event == ConsoleEvent::WifiChanged) {
         wifi.connect(settings.wifiSsid, settings.wifiPassword);
     }
@@ -105,6 +109,9 @@ bool sendReports() {
 }
 
 void applyCommand(const DeviceCommand& command) {
+    // A press made before a new alert must not block the press that confirms it.
+    handleButton();
+
     const bool hadAlert = state.hasAlert();
     const bool isNewAlert = state.apply(command, millis());
     refreshLed();
