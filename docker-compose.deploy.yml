@@ -1,0 +1,49 @@
+# The public deployment. It has its own project and database, so it can run next to docker-compose.yml.
+name: traindrill-deploy
+
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: traindrill
+      POSTGRES_USER: traindrill
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set it in .env}
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U traindrill -d traindrill"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  # No published ports: the API trusts forwarded headers, so only the tunnel may reach it.
+  backend:
+    build: ./traindrill-backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
+      ConnectionStrings__Default: Host=postgres;Database=traindrill;Username=traindrill;Password=${POSTGRES_PASSWORD}
+      Database__MigrateOnStartup: "true"
+      Swagger__Enabled: "true"
+      Logging__LogLevel__Microsoft.EntityFrameworkCore.Database.Command: Warning
+      Jwt__Key: ${JWT_KEY:?set it in .env}
+      Seed__AdminEmail: ${ADMIN_EMAIL:?set it in .env}
+      Seed__AdminPassword: ${ADMIN_PASSWORD:?set it in .env}
+      Gemini__ApiKey: ${GEMINI_API_KEY:-}
+      Gemini__Model: ${GEMINI_MODEL:-}
+    restart: unless-stopped
+
+  # Gives the API a public HTTPS address, which changes every time this container starts.
+  tunnel:
+    image: cloudflare/cloudflared:2026.12.2
+    command: tunnel --no-autoupdate --url http://backend:8080
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  postgres-data:

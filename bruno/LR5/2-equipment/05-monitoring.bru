@@ -1,0 +1,24 @@
+meta {
+  name: Моніторинг: сповіщувач 1 на зв'язку (200)
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/api/notifiers/{{notifierId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.isOnline: eq true
+}
+
+docs {
+  Надсилайте після рядка `[heartbeat] Sent` у консолі Wokwi.
+}

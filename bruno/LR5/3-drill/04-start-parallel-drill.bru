@@ -1,0 +1,19 @@
+meta {
+  name: Запуск другого навчання (204)
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/drills/{{drillId2}}/start
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{organizerToken}}
+}
+
+assert {
+  res.status: eq 204
+}

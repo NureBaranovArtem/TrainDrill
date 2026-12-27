@@ -1,0 +1,35 @@
+meta {
+  name: Створення чернетки для групи 2 (201)
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/drills
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{organizerToken}}
+}
+
+body:json {
+  {
+    "type": "Shelter",
+    "groupIds": [
+      "{{groupId2}}"
+    ]
+  }
+}
+
+assert {
+  res.status: eq 201
+  res.body.status: eq Draft
+}
+
+script:post-response {
+  if (res.status === 201) {
+    bru.setVar('drillId2', res.body.id);
+  }
+}

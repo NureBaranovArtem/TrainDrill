@@ -1,0 +1,19 @@
+meta {
+  name: Скасування другого навчання (204)
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/api/drills/{{drillId2}}/cancel
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{organizerToken}}
+}
+
+assert {
+  res.status: eq 204
+}

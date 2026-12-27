@@ -1,0 +1,21 @@
+meta {
+  name: Статистика групи (200)
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/stats/groups/{{groupId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{organizerToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.drillCount: eq 1
+  res.body.passedPercent: eq 100
+}

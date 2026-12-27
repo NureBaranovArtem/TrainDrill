@@ -1,0 +1,32 @@
+meta {
+  name: Зміна налаштувань: поріг перегріву 20 °C (204)
+  type: http
+  seq: 1
+}
+
+put {
+  url: {{baseUrl}}/api/settings
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+body:json {
+  {
+    "defaultDeadlineSeconds": 180,
+    "defaultThresholdPercent": 80,
+    "temperatureWarningCelsius": 20,
+    "onlineTimeoutSeconds": 90
+  }
+}
+
+assert {
+  res.status: eq 204
+}
+
+docs {
+  Датчик у Wokwi показує 22,5 °C, тому сповіщувач одразу отримає ознаку перегріву.
+}
