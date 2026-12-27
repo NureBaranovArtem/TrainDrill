@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "author": "TrainDrill",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "board-esp32-devkit-c-v4", "id": "esp", "top": 0, "left": 0, "attrs": {} },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "button",
+      "top": 35,
+      "left": -144,
+      "attrs": { "color": "green", "label": "Confirm", "key": "c" }
+    },
+    { "type": "wokwi-led", "id": "led", "top": -32, "left": -82, "attrs": { "color": "red" } },
+    { "type": "wokwi-resistor", "id": "r1", "top": 90, "left": -67, "rotate": 0, "attrs": { "value": "220" } },
+    { "type": "wokwi-dht22", "id": "dht", "top": 124, "left": -168, "attrs": { "temperature": "22.5" } }
+  ],
+  "connections": [
+    [ "esp:TX", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX", "$serialMonitor:TX", "", [] ],
+    [ "button:1.r", "esp:25", "green", [] ],
+    [ "button:2.r", "esp:GND.1", "black", [] ],
+    [ "esp:26", "r1:2", "red", [] ],
+    [ "r1:1", "led:A", "red", [] ],
+    [ "led:C", "esp:GND.1", "black", [] ],
+    [ "dht:VCC", "esp:3V3", "red", [] ],
+    [ "dht:SDA", "esp:27", "blue", [] ],
+    [ "dht:GND", "esp:GND.1", "black", [] ]
+  ]
+}

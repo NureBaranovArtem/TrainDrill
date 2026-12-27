@@ -21,6 +21,9 @@ coverage*.xml
 coverage*.info
 BenchmarkDotNet.Artifacts/
 
+# PlatformIO
+.pio/
+
 # Visual Studio
 .vs/
 *.user
