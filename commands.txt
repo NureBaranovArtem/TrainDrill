@@ -1,0 +1,24 @@
+BACKEND (repo root)
+docker compose up --build            start; Swagger: http://localhost:8080/swagger
+docker compose down                  stop, data is kept
+docker compose up -d postgres        database only, for Visual Studio
+
+TUNNEL (wait 1-2 minutes before using the address it prints)
+docker run --rm cloudflare/cloudflared:2026.12.2 tunnel --url http://host.docker.internal:8080
+
+FIRMWARE (traindrill-iot/)
+pio run                              build
+F1 > Wokwi: Start Simulator          in VS Code, with traindrill-iot/ opened as the folder
+
+NOTIFIER CONSOLE (enter server and key after every simulator start)
+server https://<address>.trycloudflare.com
+key <device key>
+show
+wifi <ssid> [password]
+poll <1-20>
+powersave on|off
+reboot                               keeps the settings
+reset                                factory settings
+
+TESTS (traindrill-backend/)
+dotnet test
