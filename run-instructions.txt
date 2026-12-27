@@ -1,0 +1,35 @@
+REQUIREMENTS
+Docker Desktop, PlatformIO, Bruno, VS Code with the Wokwi Simulator extension (free licence)
+
+CONFIGURATION
+.env                                 from .env.example
+bruno/.env                           from bruno/.env.example, same admin email and password
+
+LOCAL RUN (repo root)
+docker compose up --build            start; Swagger: http://localhost:8080/swagger
+docker compose down                  stop, data is kept
+
+VISUAL STUDIO
+Database:       docker compose up -d postgres
+Solution:       traindrill-backend/TrainDrill.sln
+User secrets:   ConnectionStrings:Default, Jwt:Key, Seed:AdminEmail, Seed:AdminPassword
+Connection:     Host=localhost,host.docker.internal;Database=traindrill;Username=traindrill;Password=<POSTGRES_PASSWORD>
+
+DEPLOYMENT (repo root, separate database)
+docker compose -f docker-compose.deploy.yml up --build -d      start
+docker compose -f docker-compose.deploy.yml logs tunnel        public address, reachable after 1-2 minutes
+docker compose -f docker-compose.deploy.yml down               stop, data is kept
+Swagger:        https://<address>.trycloudflare.com/swagger
+Bruno:          DEPLOY_URL=https://<address>.trycloudflare.com in bruno/.env
+The address changes at every tunnel start.
+
+EMULATOR (traindrill-iot/, opened as a separate VS Code window)
+Build:          pio run
+Start:          F1 > Wokwi: Start Simulator
+Device key:     deviceKey in the response of POST /api/notifiers, shown only once
+Console, after every simulator start:
+  server https://<address>.trycloudflare.com
+  key <device key>
+Connected:      "[heartbeat] Sent" in the console
+Local backend:  docker run --rm cloudflare/cloudflared:2026.12.2 tunnel --url http://host.docker.internal:8080
+LED:            blinking - alert; on for 3 s - confirmed; short flash every 3 s - no connection; off - no alert
