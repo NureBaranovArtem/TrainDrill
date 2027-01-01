@@ -1,0 +1,23 @@
+meta {
+  name: Перезавантажити сповіщувач
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/notifiers/{{notifierId}}/reboot
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+assert {
+  res.status: eq 204
+}
+
+docs {
+  У консолі `Rebooting: server command`.
+}

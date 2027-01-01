@@ -1,0 +1,26 @@
+meta {
+  name: Стан: доставлено
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/drills/{{drillId}}/status
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{organizerToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.status: eq Running
+  res.body.delivered: eq 1
+  res.body.confirmed: eq 0
+}
+
+docs {
+  Надсилайте після рядка `[alert] Delivery reported`. Потім натисніть кнопку у Wokwi.
+}
