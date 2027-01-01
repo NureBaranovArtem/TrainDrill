@@ -38,7 +38,7 @@ void refreshLed() {
 }
 
 void reboot(const char* reason) {
-    Serial.printf("Rebooting: %s\n", reason);
+    Serial.printf("Rebooting: %s\r\n", reason);
     Serial.flush();
     ESP.restart();
 }
@@ -76,7 +76,7 @@ void handleButton() {
         return;
     }
 
-    Serial.printf("[button] Pressed %lu ms after the alert\n", static_cast<unsigned long>(pressedAt - state.shownAt()));
+    Serial.printf("[button] Pressed %lu ms after the alert\r\n", static_cast<unsigned long>(pressedAt - state.shownAt()));
     nextExchangeAt = millis();
 }
 
@@ -117,7 +117,7 @@ void applyCommand(const DeviceCommand& command) {
     refreshLed();
 
     if (isNewAlert) {
-        Serial.printf("[alert] Started: %s\n", command.id.c_str());
+        Serial.printf("[alert] Started: %s\r\n", command.id.c_str());
     } else if (hadAlert && !state.hasAlert()) {
         Serial.println("[alert] Ended by the server");
     }
@@ -139,7 +139,7 @@ bool sendHeartbeat() {
     }
 
     nextHeartbeatAt = millis() + HEARTBEAT_INTERVAL_MS;
-    Serial.printf("[heartbeat] Sent, %.1f C\n", *temperature);
+    Serial.printf("[heartbeat] Sent, %.1f C\r\n", *temperature);
     return true;
 }
 
@@ -165,7 +165,7 @@ bool exchangeWithServer() {
 
 void setup() {
     Serial.begin(115200);
-    Serial.println("\nTrainDrill notifier. Type 'help' for the commands.");
+    Serial.println("\r\nTrainDrill notifier. Type 'help' for the commands.");
 
     led.begin();
     button.begin();
