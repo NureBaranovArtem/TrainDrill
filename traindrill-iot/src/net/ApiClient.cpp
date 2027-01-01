@@ -158,7 +158,7 @@ int ApiClient::send(const char* method, const String& path, const String& body, 
 
     if (status < 200 || status >= 300) {
         const String reason = status < 0 ? describeError(status) : String(status);
-        Serial.printf("[api] %s %s failed: %s\n", method, path.c_str(), reason.c_str());
+        Serial.printf("[api] %s %s failed: %s\r\n", method, path.c_str(), reason.c_str());
     }
 
     return status;

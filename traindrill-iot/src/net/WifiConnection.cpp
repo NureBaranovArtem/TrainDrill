@@ -19,7 +19,7 @@ void WifiConnection::maintain() {
     if (connected != wasConnected_) {
         wasConnected_ = connected;
         if (connected) {
-            Serial.printf("[wifi] Connected, address %s\n", WiFi.localIP().toString().c_str());
+            Serial.printf("[wifi] Connected, address %s\r\n", WiFi.localIP().toString().c_str());
         } else {
             Serial.println("[wifi] Connection lost");
         }
@@ -35,7 +35,7 @@ bool WifiConnection::isConnected() const {
 }
 
 void WifiConnection::startAttempt() {
-    Serial.printf("[wifi] Connecting to %s\n", ssid_.c_str());
+    Serial.printf("[wifi] Connecting to %s\r\n", ssid_.c_str());
     lastAttemptAt_ = millis();
     WiFi.disconnect();
     WiFi.begin(ssid_.c_str(), password_.c_str());

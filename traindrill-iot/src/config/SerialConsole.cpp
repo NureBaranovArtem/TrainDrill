@@ -7,15 +7,15 @@ constexpr uint16_t MIN_POLL_SECONDS = 1;
 constexpr uint16_t MAX_POLL_SECONDS = 20;
 
 constexpr char HELP[] =
-    "Commands:\n"
-    "  show                    print the settings\n"
-    "  wifi <ssid> [password]  set the Wi-Fi network\n"
-    "  server <https url>      set the server address\n"
-    "  key <device key>        set the device key\n"
-    "  poll <seconds>          set the poll interval, 1-20\n"
-    "  powersave on|off        poll three times less often\n"
-    "  reset                   restore the factory settings\n"
-    "  reboot                  restart the notifier\n";
+    "Commands:\r\n"
+    "  show                    print the settings\r\n"
+    "  wifi <ssid> [password]  set the Wi-Fi network\r\n"
+    "  server <https url>      set the server address\r\n"
+    "  key <device key>        set the device key\r\n"
+    "  poll <seconds>          set the poll interval, 1-20\r\n"
+    "  powersave on|off        poll three times less often\r\n"
+    "  reset                   restore the factory settings\r\n"
+    "  reboot                  restart the notifier\r\n";
 
 String firstWord(const String& text) {
     const int space = text.indexOf(' ');
@@ -136,7 +136,7 @@ ConsoleEvent SerialConsole::setDeviceKey(const String& key) {
 ConsoleEvent SerialConsole::setPollInterval(const String& seconds) {
     const long value = seconds.toInt();
     if (value < MIN_POLL_SECONDS || value > MAX_POLL_SECONDS) {
-        Serial.printf("The poll interval must be %u-%u seconds\n", MIN_POLL_SECONDS, MAX_POLL_SECONDS);
+        Serial.printf("The poll interval must be %u-%u seconds\r\n", MIN_POLL_SECONDS, MAX_POLL_SECONDS);
         return ConsoleEvent::None;
     }
 
@@ -167,13 +167,13 @@ ConsoleEvent SerialConsole::save(ConsoleEvent event) {
 }
 
 void SerialConsole::printSettings() const {
-    Serial.printf("Wi-Fi network:  %s\n", settings_.wifiSsid.c_str());
-    Serial.printf("Wi-Fi password: %s\n", describeSecret(settings_.wifiPassword));
-    Serial.printf("Server:         %s\n", settings_.serverUrl.isEmpty() ? "(not set)" : settings_.serverUrl.c_str());
-    Serial.printf("Device key:     %s\n", describeSecret(settings_.deviceKey));
-    Serial.printf("Poll interval:  %u s\n", settings_.pollSeconds);
+    Serial.printf("Wi-Fi network:  %s\r\n", settings_.wifiSsid.c_str());
+    Serial.printf("Wi-Fi password: %s\r\n", describeSecret(settings_.wifiPassword));
+    Serial.printf("Server:         %s\r\n", settings_.serverUrl.isEmpty() ? "(not set)" : settings_.serverUrl.c_str());
+    Serial.printf("Device key:     %s\r\n", describeSecret(settings_.deviceKey));
+    Serial.printf("Poll interval:  %u s\r\n", settings_.pollSeconds);
     Serial.printf(
-        "Power-save:     %s (polls every %lu s)\n",
+        "Power-save:     %s (polls every %lu s)\r\n",
         settings_.powerSave ? "on" : "off",
         static_cast<unsigned long>(settings_.pollIntervalMs() / 1000));
 }
