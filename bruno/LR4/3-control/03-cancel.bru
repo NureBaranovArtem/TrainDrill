@@ -1,0 +1,23 @@
+meta {
+  name: Скасувати навчання
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/drills/{{drillId}}/cancel
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{organizerToken}}
+}
+
+assert {
+  res.status: eq 204
+}
+
+docs {
+  Світлодіод гасне, у консолі `[alert] Ended by the server`.
+}

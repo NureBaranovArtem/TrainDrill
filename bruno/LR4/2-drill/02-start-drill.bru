@@ -1,0 +1,23 @@
+meta {
+  name: Запустити навчання
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/drills/{{drillId}}/start
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{organizerToken}}
+}
+
+assert {
+  res.status: eq 204
+}
+
+docs {
+  Світлодіод у Wokwi починає часто блимати.
+}

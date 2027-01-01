@@ -1,0 +1,44 @@
+meta {
+  name: Додати сповіщувач
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api/notifiers
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+body:json {
+  {
+    "name": "Сповіщувач 101",
+    "location": "Аудиторія 101",
+    "groupId": "{{groupId}}",
+    "responsibleName": "Іван Петренко",
+    "responsiblePhone": "+380500000001"
+  }
+}
+
+assert {
+  res.status: eq 201
+}
+
+script:post-response {
+  if (res.status === 201) {
+    bru.setVar('notifierId', res.body.id);
+    bru.setVar('deviceKey', res.body.deviceKey);
+  }
+}
+
+docs {
+  Введіть у консолі Wokwi адресу розгортання та `deviceKey` з відповіді:
+  ```text
+  server https://<address>.trycloudflare.com
+  key <device key>
+  ```
+}

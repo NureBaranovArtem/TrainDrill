@@ -11,7 +11,7 @@ docker compose -f docker-compose.deploy.yml logs -f backend          API log
 docker compose -f docker-compose.deploy.yml up --build -d backend    update the API, the address stays the same
 docker compose -f docker-compose.deploy.yml down                     stop, data is kept; the next start gets a new address
 Swagger: https://<address>.trycloudflare.com/swagger
-Bruno: set DEPLOY_URL in bruno/.env, choose the Deployment environment, send the LR5 requests one by one
+Bruno: set DEPLOY_URL in bruno/.env, choose the Deployment environment
 
 TUNNEL TO THE LOCAL API (wait 1-2 minutes before using the address it prints)
 docker run --rm cloudflare/cloudflared:2026.12.2 tunnel --url http://host.docker.internal:8080
